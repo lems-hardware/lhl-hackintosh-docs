@@ -1,6 +1,6 @@
 # Graphics evidence through Attempt 185, November 19-26, 2026
 
-I tested the Framework Laptop 13 Pro with Arc B390 8086:b082 revision 04 on Sequoia 15.8.3 24H241, Darwin 24.6.0 and OpenCore DEBUG 1.0.8. Graphics, media and display IP are 30.00. The existing display is a 2880 x 1920 firmware framebuffer with a 22118400-byte allocation. Accelerator attachment, application compute and offscreen graphics are verified through private Vulkan and Metal paths. Later tests verified bounded imported-memory cleanup, a short 2 GiB cumulative randomized asynchronous workload and twelve visible CAMetalLayer frames through the explicitly loaded private Metal device. Ordinary Metal discovery still returns no devices, and accelerated WindowServer remains unverified.
+I tested the Framework Laptop 13 Pro with Arc B390 8086:b082 revision 04 on Sequoia 15.8.3 24H241, Darwin 24.6.0 and OpenCore DEBUG 1.0.8. Graphics, media and display IP are 30.00. The existing display is a 2880 x 1920 firmware framebuffer with a 22118400-byte allocation. Accelerator attachment, application compute and offscreen graphics are verified through private Vulkan and Metal paths. Later tests verified bounded imported-memory cleanup, a short 2 GiB cumulative randomized asynchronous workload and twelve visible CAMetalLayer frames through the explicitly loaded private Metal device. Ordinary public Metal discovery and GPU fill/copy passed for a named process in Attempt 199. Shared-surface IPC, native-task quota accounting, byte and record budgets, and injected allocation-failure recovery passed bounded tests. Attempt 198 required an engine reset during pending-work termination. Attempt 200 reached a real display pipe but ended in a WindowServer watchdog panic, with no display transactions or frame copies confirmed.
 
 ## Captured milestones
 
@@ -325,3 +325,27 @@ The [standalone userptr repository](https://github.com/lems-hardware/lhl-userptr
 ## Credits
 
 The local sleepable SRCU compatibility route uses Lilu and DebugEnhancer. The core and diagnostic groundwork belongs to watchthelight, InSnh-Gd, Mubai and upstream contributors. NullMoth provides the shared accelerator foundation, and NVIDIA open-gpu-kernel-modules supplies build headers. [MeowXE3](https://github.com/cuadra8998/MeowXE3) supplied the original 1.0.12 packaged Intel Vulkan ICD and libdrm used unchanged here, with credit to Mesa/ANV, Intel, libdrm and the NullMoth port contributors. Khronos supplies the Vulkan headers, glslang and SPIR-V validation tools used in my helpers. [ericek111's virtualized Xe3 work](https://github.com/ericek111/vibe-nullmoth-xe3-qemu) informed comparison research. [Mubai's pinned userptr work](https://github.com/yangyishuo1124/Mubai-s-Hackintosh-Logs/tree/f7164ac366a74dfcc641c2098c9908affd26a462) informed the later dynamic ownership comparison. Apple documents [CAMetalLayer](https://developer.apple.com/documentation/QuartzCore/CAMetalLayer), used for the presentation helper. Their different hardware and deployment results are not transferred to this Framework. See the [full credits](../TECHNICAL-FINDINGS.md#credits-and-references). Third-party licenses remain with their respective projects.
+
+## Evidence update through Attempt 200
+
+Ordinary public Metal discovery and GPU fill/copy passed for a named process in Attempt 199. Shared-surface IPC, native-task quota accounting, byte and record budgets, and injected allocation-failure recovery passed bounded tests. Attempt 198 required an engine reset during pending-work termination. Attempt 200 reached a real display pipe but ended in a WindowServer watchdog panic, with no display transactions or frame copies confirmed.
+
+| Attempt | Result | Boundary |
+| --- | --- | --- |
+| 186 | Helper compilation stopped before GPU work. | No shared-surface test. |
+| 187 | Shared surface and surviving consumer passed. | Broker cleanup failed. |
+| 188 | Collector hash check refused. | No GPU workload. |
+| 189 | Shared IOSurface IPC and broker retirement passed. | Completed-work producer exit only. |
+| 190 | 64 owner records, refusal, reuse and recovery passed. | Raw scope submitted no user GPU batches. |
+| 191 | 64 MiB/import and 128 MiB/owner boundaries passed. | Raw scope submitted no user GPU batches. |
+| 192 | Premature refusal at 128 MiB. | Compatibility owner alias suspected. |
+| 193 | Diagnostic build confirmed cross-process quota alias. | Global byte budget not reached. |
+| 194 | Native-task accounting reached 256 MiB globally. | Bounded test, not sustained contention. |
+| 195 | 256 global records, refusal, reuse and recovery passed. | One-page imports. |
+| 196 | Driver loaded, helper compilation failed. | No injection workload. |
+| 197 | Four injected allocation failures unwound, retried and recovered. | One-page cases, not physical memory pressure. |
+| 198 | Pending-work victim terminated, later GPU store passed. | Engine reset and timeout diagnostics, retirement safety unresolved. |
+| 199 | Public default and enumeration APIs found B390, fill/copy passed. | Named-process policy, activation withdrawn. |
+| 200 | Real head 4 pipe, replacement WindowServer, watchdog panic. | Four AGDC client-set calls, zero transactions/frame copies, underlying cause unknown. |
+
+The [journal](fw13p-attempts-sequoia.md) contains the exact recorded wording. Attempt 200 uses capture attempt-200-20261129-135730.tgz and Kernel-2026-11-29-140332.panic. Original SHA-256 digests are recorded in [attempt-200-evidence.json](graphics-artifacts/attempt-200-evidence.json). The later-boot collector reset-free flag does not qualify the failed boot.

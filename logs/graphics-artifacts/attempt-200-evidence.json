@@ -1,0 +1,15 @@
+{
+  "attempt": 200,
+  "artifacts_sha256": {
+    "attempt-200-20261129-135730.tgz": "aad0a8714da718b771f77c3554b6be543ad732413eebf7da3a17efdc90cccdb7",
+    "Kernel-2026-11-29-140332.panic": "ac3c2dc65668ea3624c128b4d9ca71d1a78462471ca08e66370d726a4816e1b8"
+  },
+  "failure_counters": {
+    "agdc_client_set": 4,
+    "pipe_transactions": 0,
+    "head4_frame_copies": 0
+  },
+  "panic": "WindowServer userspace watchdog, no check-ins for 120 seconds",
+  "root_cause": "unresolved",
+  "final_collection_same_boot": false
+}

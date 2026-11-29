@@ -19,7 +19,7 @@ This hardware is not officially supported by macOS. Significant compatibility wo
 
 ## Current Progress
 
-Research status: Private Metal renders visibly through CAMetalLayer. Userptr tests now pass a desktop-sized imported buffer, 32 active mappings across independent clients and process-exit cleanup after completed GPU work. Ordinary Metal discovery remains empty. Accelerated WindowServer and broader graphics stability remain unverified.
+Research status: Ordinary public Metal discovery and GPU fill/copy passed for a named process in Attempt 199. Shared-surface IPC, native-task quota accounting, byte and record budgets, and injected allocation-failure recovery passed bounded tests. Attempt 198 required an engine reset during pending-work termination. Attempt 200 reached a real display pipe but ended in a WindowServer watchdog panic, with no display transactions or frame copies confirmed.
 
 | Component                       | Status                  | Notes                                                                                                                                                                                                                   |
 | ------------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -28,7 +28,7 @@ Research status: Private Metal renders visibly through CAMetalLayer. Userptr tes
 | macOS installation              | Working                 | Sequoia 15.8.3 installed offline to a dedicated internal APFS partition                                                                                                                                                 |
 | Installed desktop               | Working                 | Setup completed, desktop and System Settings reached                                                                                                                                                                    |
 | CPU compatibility               | Partial                 | Boots with CPUID spoofing and custom ACPI, macOS reports an unknown CPU                                                                                                                                                 |
-| Integrated graphics/display | Partial | The firmware desktop remains in use. Stage-7 attachment, private Vulkan/Metal workloads and visible CAMetalLayer rendering pass. Imported mapping cleanup, a bounded 2 GiB cumulative async stress run, desktop-sized imports and independent-client cleanup pass. Ordinary Metal discovery and native display takeover remain unresolved. |
+| Integrated graphics/display | Partial | The firmware desktop remains in use. Stage-7 attachment, private Vulkan/Metal workloads and visible CAMetalLayer rendering pass. Imported mapping cleanup, a bounded 2 GiB cumulative async stress run, desktop-sized imports and independent-client cleanup pass. Named-process public Metal discovery passes. Native display takeover and accelerated WindowServer remain unresolved after the Attempt 200 watchdog panic. |
 | Internal keyboard               | Working                 | VoodooPS2                                                                                                                                                                                                               |
 | Touchpad                        | Working                 | Gestures, scrolling, and Trackpad settings work                                                                                                                                                                         |
 | USB controllers | Working in tested configuration | USBToolBox and an explicit map create all 12 XHCI and five TXHC ports. Connector types remain provisional, with other ports and Type-C orientation unverified. |
@@ -36,7 +36,7 @@ Research status: Private Metal renders visibly through CAMetalLayer. Userptr tes
 | External USB mouse | Working on tested port | Logitech M330 receiver buttons, scrolling and reconnect work on top-right XHCI HS02. Six latest reconnects reached HID startup in 0.52-0.54 s with a scoped 350 ms reset window. |
 | Native I²C touchpad             | Working                 | VoodooI2CHID and VoodooInput attach in polling mode for touch reports, appears to be reliable throughout experiments                                                                                                    |
 | Wi-Fi                           | Partial                 | The experimental BE211 driver loaded a public HTTPS page in Safari on an open 2.4 GHz network. A follow-up ran for 3–4 hours without unexpected disconnects and reconnected automatically after an overnight lid close. |
-| GPU acceleration | Experimental, private Vulkan and Metal verified | Checked transfer, compute and offscreen output through private APIs. Twelve CAMetalLayer frames rendered visibly through an explicitly loaded private Metal device. System-wide Metal discovery and accelerated WindowServer remain unverified. |
+| GPU acceleration | Experimental, private Vulkan and Metal verified | Checked transfer, compute and offscreen output through private APIs. Twelve CAMetalLayer frames rendered visibly through an explicitly loaded private Metal device. Named-process public Metal discovery passed in Attempt 199. Accelerated WindowServer remains unverified after a watchdog panic in Attempt 200. |
 | Onboard audio | Working in tested functions | ALC285 microphone, speakers, wired headphones, volume/mute and automatic jack switching work, including across restarts. Extended stability and sleep/wake remain unverified. |
 | Webcam | Enumerated | The internal webcam appears in USB and Camera inventories. Video capture has not been tested. |
 | Bluetooth | Not yet verified | Installed-system functional testing pending. |
@@ -106,7 +106,12 @@ These statuses may be hardware specific to this configuration or potentially eve
 - **Attempt 184:** Verified a 22126592-byte import containing 22118400 useful bytes and page guards, then 32 active small mappings. All 39 mappings released 6928 page holds.
 - **Attempt 185:** Verified two independent clients with 32 active mappings, process exit with sixteen live imports after GPU completion, and subsequent recovery. All 52 mappings released 208 page holds.
 
-The standalone [XeGfxUserptrFix developer preview](https://github.com/lems-hardware/lhl-userptr-patch) includes source, packages, checksums and provenance. Attempts 184-185 tested the original XeGfxUserptrTrace 0.6.0 artifact. The renamed Fix build awaits its own hardware capture.
+- **Attempts 186-197:** Qualified shared-surface IPC and completed-work producer exit, corrected quota ownership to native tasks, reached the byte and record limits, and passed injected allocation-failure unwind and retry.
+- **Attempt 198:** Observed pending-work termination and recovery with an engine reset. Safe pending-work retirement remains unresolved.
+- **Attempt 199:** Public Metal default-device and enumeration APIs found Arc B390 for a named process and passed GPU fill/copy with guards.
+- **Attempt 200:** Registered a real head 4 display pipe, then lost the replacement WindowServer and hit a 120-second userspace watchdog panic. No accelerated compositing was confirmed.
+
+The standalone [XeGfxUserptrFix developer preview](https://github.com/lems-hardware/lhl-userptr-patch) includes source, packages, checksums and provenance. Attempts 184-185 tested the original XeGfxUserptrTrace 0.6.0 artifact. The renamed Fix build awaits its own hardware capture. The repository also preserves the later hardware-tested Trace 0.6.3 source and artifact, with the remaining pending-work lifetime limitation documented.
 
 ### Offline installation milestone
 
@@ -128,7 +133,7 @@ For exact configuration changes, observations, and unresolved questions from the
 
 [Framework Panther Lake: macOS Sequoia boot attempts](logs/fw13p-attempts-sequoia.md)
 
-A chronological record of configuration changes, experimental boot results, debugging observations, and technical findings. The journal covers attempts 1-185, including BE211 Wi-Fi, audio, USB, battery/lid reporting, accelerator attachment, verified Vulkan and Metal workloads, imported-memory lifetime checks, randomized async stress, private-device window presentation, bundle class loading and independent-client memory cleanup. The [graphics evidence summary](logs/graphics-evidence.md) records exact builds, results and limitations.
+A chronological record of configuration changes, experimental boot results, debugging observations, and technical findings. The journal covers attempts 1-200, including BE211 Wi-Fi, audio, USB, battery/lid reporting, accelerator attachment, verified Vulkan and Metal workloads, imported-memory lifetime checks, randomized async stress, private-device window presentation, bundle class loading and independent-client memory cleanup. The [graphics evidence summary](logs/graphics-evidence.md) records exact builds, results and limitations.
 
 ### Visual archive
 
@@ -141,7 +146,7 @@ Photographs documenting kernel output, driver initialization, Recovery milestone
 1. **(Paused) Wireless networking:** Extend BE211 support to secured networks and additional bands, and test more reconnect scenarios. WPA2/WPA3 and 5 GHz support remain open work.
 2. **System stability and power:** Qualify battery reporting across restarts and investigate the boot framebuffer sleep preventer and CPU power efficiency. Lid notifications already work.
 3. **USB compatibility:** Qualify additional physical ports, Type-C orientation and sleep/wake. Correct provisional connector metadata and monitor the remaining occasional reconnect retry.
-4. **GPU acceleration (current focus):** Resolve ordinary Metal device discovery and application integration while preserving the verified private-device presentation path. Larger mappings, general invalidation, native display takeover, accelerated WindowServer and broader stability remain open.
+4. **GPU acceleration (current focus):** Investigate the WindowServer failure after the first public Metal discovery milestone. Pending-work retirement, general invalidation, native display takeover, accelerated compositing and broader stability remain open.
 5. **(Complete) Input devices:** Improve PS/2 initialization reliability and test native I²C touchpad stability.
 
 ## Project Scope
