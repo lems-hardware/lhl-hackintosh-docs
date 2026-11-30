@@ -322,10 +322,6 @@ The [standalone userptr repository](https://github.com/lems-hardware/lhl-userptr
 | attempt-184-20261126-221343-672.tgz | 37ee0a85f4c724b688c6667386fc62028e06c740abe84b8dec956f9d00688242 |
 | attempt-185-20261126-222949-659.tgz | ce2c26bdc16b77626775f95e96e25a796c0cdbd47677ef5dafddd7a8159bea49 |
 
-## Credits
-
-The local sleepable SRCU compatibility route uses Lilu and DebugEnhancer. The core and diagnostic groundwork belongs to watchthelight, InSnh-Gd, Mubai and upstream contributors. NullMoth provides the shared accelerator foundation, and NVIDIA open-gpu-kernel-modules supplies build headers. [MeowXE3](https://github.com/cuadra8998/MeowXE3) supplied the original 1.0.12 packaged Intel Vulkan ICD and libdrm used unchanged here, with credit to Mesa/ANV, Intel, libdrm and the NullMoth port contributors. Khronos supplies the Vulkan headers, glslang and SPIR-V validation tools used in my helpers. [ericek111's virtualized Xe3 work](https://github.com/ericek111/vibe-nullmoth-xe3-qemu) informed comparison research. [Mubai's pinned userptr work](https://github.com/yangyishuo1124/Mubai-s-Hackintosh-Logs/tree/f7164ac366a74dfcc641c2098c9908affd26a462) informed the later dynamic ownership comparison. Apple documents [CAMetalLayer](https://developer.apple.com/documentation/QuartzCore/CAMetalLayer), used for the presentation helper. Their different hardware and deployment results are not transferred to this Framework. See the [full credits](../TECHNICAL-FINDINGS.md#credits-and-references). Third-party licenses remain with their respective projects.
-
 ## Evidence update through Attempt 200
 
 Ordinary public Metal discovery and GPU fill/copy passed for a named process in Attempt 199. Shared-surface IPC, native-task quota accounting, byte and record budgets, and injected allocation-failure recovery passed bounded tests. Attempt 198 required an engine reset during pending-work termination. Attempt 200 reached a real display pipe but ended in a WindowServer watchdog panic, with no display transactions or frame copies confirmed.
@@ -346,6 +342,40 @@ Ordinary public Metal discovery and GPU fill/copy passed for a named process in 
 | 197 | Four injected allocation failures unwound, retried and recovered. | One-page cases, not physical memory pressure. |
 | 198 | Pending-work victim terminated, later GPU store passed. | Engine reset and timeout diagnostics, retirement safety unresolved. |
 | 199 | Public default and enumeration APIs found B390, fill/copy passed. | Named-process policy, activation withdrawn. |
-| 200 | Real head 4 pipe, replacement WindowServer, watchdog panic. | Four AGDC client-set calls, zero transactions/frame copies, underlying cause unknown. |
+| 200 | Real head 4 pipe, replacement WindowServer, watchdog panic. | Four AGDC client-set calls, zero transactions/frame copies, underlying cause unresolved in this capture, loading rejection identified in Attempt 201. |
 
 The [journal](fw13p-attempts-sequoia.md) contains the exact recorded wording. Attempt 200 uses capture attempt-200-20261129-135730.tgz and Kernel-2026-11-29-140332.panic. Original SHA-256 digests are recorded in [attempt-200-evidence.json](graphics-artifacts/attempt-200-evidence.json). The later-boot collector reset-free flag does not qualify the failed boot.
+
+## Platform-process loading and strict-host qualification through Attempt 218
+
+Attempts 201-205 isolated WindowServer's platform-plugin loading rejection and removed a secondary JXA error-inspection crash from the diagnostic. Attempts 206-208 showed why SDK metadata affected signature registration without granting platform trust. Attempt 209 qualified a single project certificate anchor with an intact positive and unrelated/damaged negatives. Attempts 210-214 qualified signed actual-runtime copies and exact dependencies, including the documented copied Mesa libdrm pathname relocation.
+
+Attempts 215-218 then qualified minimal instance creation, B390 discovery, logical-device/queue creation and one guarded transfer in strict Apple hosts. Attempt 218 independently verified all 4096 archived readback bytes, including 3968 payload bytes and two 64-byte guards, after successful fence completion. All fifty-six lifecycle checkpoints and cleanup passed. Its 626 file hashes and 158 commands verified, with controls, installed assets, kernel collections and desktop continuity preserved. Metal publication and AGDC stayed off.
+
+These extend image-admission and Vulkan qualification. They do not transfer earlier private shader/Metal results to WindowServer or prove strict-host shader rendering. Attempt 198's reset during pending-work termination remains unresolved.
+
+| Original archive | SHA-256 |
+| --- | --- |
+| attempt-201-20261129-150029-keiv53_8.tgz | dc6ec3a60a15d18cb97d5c514e7ae92402e78abcd26d335e24fee1d7fdb3a224 |
+| attempt-202-20261129-190725-khbvovqi.tgz | b4c268a8528649870e68a9c4c7caa75d1aa17687d9bdde8baa9c422782ac2182 |
+| attempt-203-20261129-192547-grw55o23.tgz | 883229f6665de2e74d1acaa2d4cdaef32977a91241cd644b104f28d6cbf1b1b4 |
+| attempt-204-20261129-195842-t4u0nk89.tgz | b9177a0537e130b4b62d389c48dc57a2b81735f0851ae53f172845b78ab279e7 |
+| attempt-204-crash-reports-20261129-200939-697.tgz | 9e21d9ec61281f9df1197d933f43fc9beef2798c22bb294eb3212a47a47ae3e8 |
+| attempt-205-20261129-202134-680.tgz | a6261948e4b83db7d8e84e557cb3b257724eddf4bb7b82d7b556f53cd40f20ff |
+| attempt-206-20261130-081227-700.tgz | a510ee4a5495b898102cca19b6fd1423b15cae9012c65b9110046b962a0d9e0c |
+| attempt-207-20261130-083121-680.tgz | 4eaae72748a917fd0fc05456deed8d0272995e77fc049daf127cc80222d135c3 |
+| attempt-208-20261130-092505-661.tgz | 328dd5c5b1a20e6fd9418df0ae8e97afe8a463f2e6099638035cd3a32f7a9eaa |
+| attempt-209-20261130-095054-629.tgz | 974d0096316f96706fae0c4e80ba765ebc98425104bb3dc34d1111514ad3f7b4 |
+| attempt-210-20261130-101404-678.tgz | 7d5cf1776d64eb865296c6bafc105150b3190fcd2bf5a5825e9b740a6745b087 |
+| attempt-211-20261130-111613-769.tgz | 4a7e95220e0c9730f10d15e22ac894c82a38f09bba29d219f82fc8ddc7f136f1 |
+| attempt-212-20261130-132030-712.tgz | 8b6b8060d125cbb091ee7621d908d63820f1ac4fbcf5aabb1321a4e4f1d95877 |
+| attempt-213-20261130-133940-650.tgz | dba5d5bc8e8d8fabb4a535447cfb41b91698451e0abada23d4b2cf5e28c3bc5c |
+| attempt-214-20261130-135036-663.tgz | 5f3f4a6dc9b122af5013292fbda6df0b1039c67af5e1cd3229fe7e28c38c32a5 |
+| attempt-215-20261130-140704-679.tgz | b634abb2653ea73dd1db6e27ac2321c0709dbd352286e2fe46b7cc6f4a352148 |
+| attempt-216-20261130-142625-680.tgz | 205f124867e582c254e950d609345547d6ef95ad26502d122fa041c1ea3af45d |
+| attempt-217-20261130-144057-682.tgz | a8a2013f684daca211b3f0aa7f7025de2a57621d59d84b6e0f2b38b467e80517 |
+| attempt-218-20261130-145545-663.tgz | e3a0e14ea357aa53a8407221a90ab842154e7d25b2b5ba7c9113d5d0fc472f96 |
+
+## Credits
+
+The local sleepable SRCU compatibility route uses Lilu and DebugEnhancer. The core and diagnostic groundwork belongs to watchthelight, InSnh-Gd, Mubai and upstream contributors. NullMoth provides the shared accelerator foundation, and NVIDIA open-gpu-kernel-modules supplies build headers. [MeowXE3](https://github.com/cuadra8998/MeowXE3) supplied the original 1.0.12 packaged Intel Vulkan ICD and libdrm used unchanged here, with credit to Mesa/ANV, Intel, libdrm and the NullMoth port contributors. Khronos supplies the Vulkan headers, glslang and SPIR-V validation tools used in my helpers. [ericek111's virtualized Xe3 work](https://github.com/ericek111/vibe-nullmoth-xe3-qemu) informed comparison research. [Mubai's pinned userptr work](https://github.com/yangyishuo1124/Mubai-s-Hackintosh-Logs/tree/f7164ac366a74dfcc641c2098c9908affd26a462) informed the later dynamic ownership comparison. Apple documents [CAMetalLayer](https://developer.apple.com/documentation/QuartzCore/CAMetalLayer), used for the presentation helper. Their different hardware and deployment results are not transferred to this Framework. See the [full credits](../TECHNICAL-FINDINGS.md#credits-and-references). Third-party licenses remain with their respective projects.

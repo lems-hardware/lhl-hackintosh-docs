@@ -19,7 +19,7 @@ This hardware is not officially supported by macOS. Significant compatibility wo
 
 ## Current Progress
 
-Research status: Ordinary public Metal discovery and GPU fill/copy passed for a named process in Attempt 199. Shared-surface IPC, native-task quota accounting, byte and record budgets, and injected allocation-failure recovery passed bounded tests. Attempt 198 required an engine reset during pending-work termination. Attempt 200 reached a real display pipe but ended in a WindowServer watchdog panic, with no display transactions or frame copies confirmed.
+Research status: Private Vulkan/Metal rendering and named-process public Metal discovery pass. A certificate-scoped route now passes strict Apple-host image loading, B390 device creation and guarded Vulkan transfer/readback through Attempt 218. Accelerated WindowServer and broader stability remain unverified.
 
 | Component                       | Status                  | Notes                                                                                                                                                                                                                   |
 | ------------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -110,6 +110,9 @@ These statuses may be hardware specific to this configuration or potentially eve
 - **Attempt 198:** Observed pending-work termination and recovery with an engine reset. Safe pending-work retirement remains unresolved.
 - **Attempt 199:** Public Metal default-device and enumeration APIs found Arc B390 for a named process and passed GPU fill/copy with guards.
 - **Attempt 200:** Registered a real head 4 display pipe, then lost the replacement WindowServer and hit a 120-second userspace watchdog panic. No accelerated compositing was confirmed.
+- **Attempts 201-209:** Traced the WindowServer failure to platform-plugin rejection, separated diagnostic failures from the loader restriction and qualified one dedicated project certificate anchor with intact positive and rejected negative controls.
+- **Attempts 210-214:** Loaded signed actual runtime copies in strict Apple hosts and verified exact copied dependencies after one documented Mesa dependency-path relocation. Installed runtime files remained unchanged.
+- **Attempts 215-218:** Advanced from a strict-host instance to B390 discovery, logical-device creation and one fenced Vulkan fill. All 4096 archived readback bytes and both guards matched, with normal cleanup and desktop continuity. Strict-host shader rendering and WindowServer compositing remain unqualified.
 
 The standalone [XeGfxUserptrFix developer preview](https://github.com/lems-hardware/lhl-userptr-patch) includes source, packages, checksums and provenance. Attempts 184-185 tested the original XeGfxUserptrTrace 0.6.0 artifact. The renamed Fix build awaits its own hardware capture. The repository also preserves the later hardware-tested Trace 0.6.3 source and artifact, with the remaining pending-work lifetime limitation documented.
 
@@ -133,7 +136,7 @@ For exact configuration changes, observations, and unresolved questions from the
 
 [Framework Panther Lake: macOS Sequoia boot attempts](logs/fw13p-attempts-sequoia.md)
 
-A chronological record of configuration changes, experimental boot results, debugging observations, and technical findings. The journal covers attempts 1-200, including BE211 Wi-Fi, audio, USB, battery/lid reporting, accelerator attachment, verified Vulkan and Metal workloads, imported-memory lifetime checks, randomized async stress, private-device window presentation, bundle class loading and independent-client memory cleanup. The [graphics evidence summary](logs/graphics-evidence.md) records exact builds, results and limitations.
+A chronological record of configuration changes, experimental boot results, debugging observations, and technical findings. The journal covers attempts 1-218, including BE211 Wi-Fi, audio, USB, battery/lid reporting, accelerator attachment, verified Vulkan and Metal workloads, imported-memory lifetime checks, randomized async stress, private-device window presentation, bundle class loading and independent-client memory cleanup. The [graphics evidence summary](logs/graphics-evidence.md) records exact builds, results and limitations.
 
 ### Visual archive
 
@@ -175,3 +178,5 @@ Third-party code, software, and other materials retain their respective licenses
 - [corpnewt / gibMacOS](https://github.com/corpnewt/gibMacOS), [MacKernelSDK](https://github.com/acidanthera/MacKernelSDK) and [cctools-port](https://github.com/tpoechtrager/cctools-port) for installer retrieval and build tooling. Apple and the upstream operating-system projects retain credit and rights for their software and driver sources.
 - [cuadra8998 / MeowXE3 1.0.12](https://github.com/cuadra8998/MeowXE3) for the packaged Intel Vulkan ICD and libdrm used unchanged in the private userspace tests, together with the Mesa/ANV, Intel, libdrm and NullMoth port contributors. [Khronos](https://github.com/KhronosGroup) supplies the Vulkan headers, glslang and SPIR-V validation tools used by the test helpers. Those upstream projects retain their original licenses.
 - Intel's [Linux Xe HMM implementation](https://github.com/torvalds/linux/blob/v6.14/drivers/gpu/drm/xe/xe_hmm.c) and [FreeBSD LinuxKPI](https://github.com/freebsd/freebsd-src/tree/main/sys/compat/linuxkpi) for mapping-lifecycle references. The host-import implementation was derived from the exact deployed core and verified on this Framework. NullMoth and the pinned WTL/MeowXE3 contributors supplied the Metal plugin foundation, with LLVM and Zstandard runtime components retaining their own notices.
+
+[AMFIAnchor](https://github.com/b00t0x/AMFIAnchor) for the certificate-scoped image-admission foundation used in the later strict-host tests.
