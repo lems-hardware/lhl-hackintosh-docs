@@ -1,6 +1,8 @@
-# Graphics evidence through Attempt 185, November 19-26, 2026
+# Graphics evidence through Attempt 240, November 19-December 2, 2026
 
 I tested the Framework Laptop 13 Pro with Arc B390 8086:b082 revision 04 on Sequoia 15.8.3 24H241, Darwin 24.6.0 and OpenCore DEBUG 1.0.8. Graphics, media and display IP are 30.00. The existing display is a 2880 x 1920 firmware framebuffer with a 22118400-byte allocation. Accelerator attachment, application compute and offscreen graphics are verified through private Vulkan and Metal paths. Later tests verified bounded imported-memory cleanup, a short 2 GiB cumulative randomized asynchronous workload and twelve visible CAMetalLayer frames through the explicitly loaded private Metal device. Ordinary public Metal discovery and GPU fill/copy passed for a named process in Attempt 199. Shared-surface IPC, native-task quota accounting, byte and record budgets, and injected allocation-failure recovery passed bounded tests. Attempt 198 required an engine reset during pending-work termination. Attempt 200 reached a real display pipe but ended in a WindowServer watchdog panic, with no display transactions or frame copies confirmed.
+
+Current integration status: The certificate-scoped strict-host route now passes public Metal discovery, compute, offscreen rendering and twelve visibly changing presentation frames through Attempt 233. Attempt 238 independently verified a single CPU framebuffer copy. Attempt 240 loaded the project runtime in a fresh WindowServer, then repeatedly aborted in CoreDisplay display creation. Accelerated WindowServer remains unqualified. Protected Recovery restoration and cleanup passed.
 
 ## Captured milestones
 
@@ -268,7 +270,7 @@ Actual RGB readback from the successful host-import run, enlarged with nearest-n
 
 ## Asynchronous execution, stress and presentation evidence
 
-The [technical findings](../TECHNICAL-FINDINGS.md#attempts-169-174---asynchronous-lifetime-controls-and-logging-latency) explain the control experiments, exact-core handoff race and verifier-lifetime correction. The [journal](fw13p-attempts-sequoia.md) preserves the original first-person entries through Attempt 185. These are confirmed captures, including failed diagnostics, rather than a claim that every workload or application is supported.
+The [technical findings](../TECHNICAL-FINDINGS.md#attempts-169-174---asynchronous-lifetime-controls-and-logging-latency) explain the control experiments, exact-core handoff race and verifier-lifetime correction. The [journal](fw13p-attempts-sequoia.md) preserves the original first-person entries through Attempt 240. These are confirmed captures, including failed diagnostics, rather than a claim that every workload or application is supported.
 
 ### Later build identities and bounds
 
@@ -375,6 +377,57 @@ These extend image-admission and Vulkan qualification. They do not transfer earl
 | attempt-216-20261130-142625-680.tgz | 205f124867e582c254e950d609345547d6ef95ad26502d122fa041c1ea3af45d |
 | attempt-217-20261130-144057-682.tgz | a8a2013f684daca211b3f0aa7f7025de2a57621d59d84b6e0f2b38b467e80517 |
 | attempt-218-20261130-145545-663.tgz | e3a0e14ea357aa53a8407221a90ab842154e7d25b2b5ba7c9113d5d0fc472f96 |
+
+## Public Metal and protected display integration through Attempt 240
+
+### Attempts 219-233 - Strict-host workloads and public discovery
+
+I extended the certificate-scoped route from a Vulkan transfer to compute and offscreen rendering, then Metal construction, blit, source compute, rendering and small-window presentation. Attempt 224 stopped at a cache-dependent dependency-mapping expectation before the new rendering workload. The corrected check allowed rendering in 225 and presentation in 226. These remain bounded application tests, not API conformance or desktop acceleration.
+
+I then qualified a signed installed-layout runtime candidate using temporary same-filesystem root exchanges with the original objects preserved. Attempts 228-230 exposed candidate restriction-bit changes and a stale transaction namespace in the collector. I retained those failed diagnostics in the journal. Attempt 231 passed both public discovery APIs with a denied-process control. Attempt 232 passed a public-device buffer fill. Attempt 233 passed source compute with all 992 output words and guards matched, offscreen rendering with all 4096 pixels and guards matched, and twelve visibly changing CAMetalLayer frames. The workload processes obtained their device through MTLCreateSystemDefaultDevice, retained strict host validation flags, and used no private constructor, private plugin load or environment override in the public branch. Original runtime restoration passed and WindowServer retained PID 161.
+
+### Attempts 234-238 - Display timing, Recovery and one CPU copy
+
+I measured the fallback framebuffer as 2880 by 1920 with a reported refresh rate of zero and IOFB0Hz. Those interface values do not establish the physical panel's active refresh. The validated panel EDID supports a 60 Hz detailed timing at 370.82 MHz with totals 3040 by 2033. The selected timing is EDID-supported rather than a measurement of firmware scanout.
+
+After launcher, Recovery-runtime and early graphics-dependency failures, Attempt 236 passed protected original restoration in a separate Recovery boot and registered head 4. A Lilu timing companion routed replies through the existing installed AGDC rather than adding its unavailable early BootKC dependency. Attempt 237 exposed a capture-path assumption: the existing crop diagnostic was inside the vblank-enabled branch, while the test deliberately disabled vblank. Attempt 238 added a separate default-off companion that invokes the existing capture after the single successful copy without enabling vblank or flips.
+
+Attempt 238 passed backend stages 2-7, actual guarded timing replies, transaction completion, full source/padding integrity and exactly one head-4 copy. I independently matched all 147456 pixels in the 384 by 384 destination capture. There were zero copy failures, empty transactions, skips or flips, and WindowServer stayed PID 161. This proves one CPU framebuffer-copy and readback path. It does not prove GPU-rendered scanout, working display timestamps or accelerated WindowServer.
+
+### Attempts 239-240 - Fresh compositor loading and repeatable abort
+
+Attempt 239 sent one SIGTERM but all saved samples retained original WindowServer PID 161, with no project images or submitted frames. Recovery restored all 23 original content and stable metadata entries. Cleanup initially refused seven private objects that inherited gid 80 from their parent. A scoped repair changed only their group and completed cleanup. Attempt 240 explicitly assigned root:wheel before creating support files and used one SIGKILL to the verified original PID, following the earlier restart distinction from Attempt 200.
+
+This time a fresh WindowServer loaded NVMTL, Mesa and libdrm. Its logs show direct renderD128 write/ioctl access denied by the sandbox, followed by a fallback client request of 0x4e4d5844 (NMXD). The kernel reports an unknown context type and family result 0xe00002c2. libdrm reports IOServiceOpen 0xe00002c7, then Vulkan enumerates zero physical devices and NVMTL declines to become the Metal device. The local SDK identifies 0xe00002c7 as unsupported. The preserved accelerator source handles a different custom DRM type, 0x58474452 (XGDR). I need to match both deployed interfaces before changing that contract. The log category named sandbox does not make every returned error a privilege failure.
+
+All ten supplied WindowServer reports abort through __assert_rtn in CoreDisplay_CreateDisplayForCGXDisplayDevice at image offset 292206. The first four contain project images. Later six have the same assertion without those images after admission closure, while boot-local display registration remains active. That is not a fresh default-off control, and neither the exact assertion condition nor a complete causal fix is established. The one-second observer missed later short-lived compositor processes, so its single replacement PID understates the restart loop.
+
+The K5 link and capability counters reached 11 each, but pipe submissions, head-4 copies, captures and flips stayed zero. The worker closed admission and withdrew publication without a second explicit signal or live runtime restoration. No kernel panic was reported. Built-in Recovery restored all three original runtime roots, with 23 independently matched original content/stable metadata entries including inodes. Fresh normal-boot cleanup passed all ten commands and removed the exact temporary jobs/support. The journal is restored with no pending marker. Accelerated WindowServer remains unqualified.
+
+
+### Attempt 240 original evidence digests
+
+| Capture | SHA-256 |
+| --- | --- |
+| attempt-240-recovery-20261203-035301-263.tgz | 3bf1dbbd1bac538ac0089c05f97cff3c9d4a5870eccc05a4da2aeb3a92d44e5c |
+| attempt-240-prepare-20261202-214838-697.tgz | b5a39a214963dbe72fe38e1aed90f11dc7e2f3f5b28e804230b84910dacded55 |
+| attempt-240-cleanup-20261202-215534-731.tgz | d60beb7554e84595680e19dc2dee43c570afa8a5ef58c236039ea2e2b8d808c6 |
+| attempt-240-trial-20261202-214909-1041.tgz | 50ea628c5a41f3d550713eb7f96f73040f9de5da325103071ac04a27c78dfce9 |
+
+All ten supplied WindowServer report digests:
+
+| Crash report | SHA-256 |
+| --- | --- |
+| WindowServer-2026-12-02-214930.ips | 1a002d93b2b065cd695606637429fb6409520cf16072627439cffca207ec6e52 |
+| WindowServer-2026-12-02-214935.ips | 57665b41d6faf2264d3eeabdd082cbc82adac068869a81a95541d38b846b84b4 |
+| WindowServer-2026-12-02-214946.ips | f963b00e6c50d056b44e995d89f47bc9844a9738d2926733a8d83c8d0f36ba46 |
+| WindowServer-2026-12-02-214956.ips | 080e3c695df1fb03aa3fc3a06a5217e6f50d53df93b3c7283fbca19df000c90d |
+| WindowServer-2026-12-02-215006.ips | a6ce53b9988299ce39631f092bfcd07178f5c49c22d60d82655f704216899804 |
+| WindowServer-2026-12-02-215017.ips | 8272c241425c7e81da02eb97d71c3434672574fc86043d5ce51a862857a4e9a5 |
+| WindowServer-2026-12-02-215027.ips | aa14f2791bd295b8d11b6a87560baa1f6dc8cb50e202c7922e4587b61991a2ea |
+| WindowServer-2026-12-02-215037.ips | df8ab4aade2b0f409df62b79a5511e8cb67e2f486209b17d72116ddd853cde6d |
+| WindowServer-2026-12-02-215048.ips | 00d8b3a8d56b853b9daa08827e198334ede98f5a9996f36ee4f44c6803c31a1b |
+| WindowServer-2026-12-02-215058.ips | bf8ebaaa8c3186637d8e33b9d894dbad6a706bf82105b8c01ceda3d2fb0eb091 |
 
 ## Credits
 
