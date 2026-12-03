@@ -96,7 +96,7 @@ Explicit resource, device and instance cleanup completed in these successful run
 
 ### Offscreen rendering artifact
 
-![Attempt 154 GPU checkerboard readback](graphics-artifacts/attempt-154-render.png)
+<img src="graphics-artifacts/attempt-154-render.png" alt="Attempt 154 GPU checkerboard readback" width="288" height="288">
 
 This PNG is a lossless conversion of the actual 64x64 GPU readback saved in Attempt 154. It is not a CPU-generated reference image or a desktop screenshot. The original PPM SHA-256 is fbd1c466141bce0c727bf3e515fdbc5d02291f2f1e3932ca5ea3811a3e97b5ce. The private capture includes the original PPM, verification output and independent analysis.
 
@@ -112,7 +112,7 @@ At Attempt 168, the implementation was limited to 64 pages per mapping and 16 si
 
 ### Host-import rendering artifact
 
-![Attempt 168 verified IOSurface output](graphics-artifacts/attempt-168-render.png)
+<img src="graphics-artifacts/attempt-168-render.png" alt="Attempt 168 verified IOSurface output" width="288" height="288">
 
 Actual RGB readback from the successful host-import run, enlarged with nearest-neighbor scaling. This image and the separate AppKit CPU preview are evidence of checked output, not accelerated WindowServer.
 

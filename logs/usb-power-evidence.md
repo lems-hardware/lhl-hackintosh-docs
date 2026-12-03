@@ -1,8 +1,34 @@
-# USB and battery evidence, November 18-19, 2026
+# USB and power evidence
 
-These are confirmed results from the Framework Laptop 13 Pro on Sequoia 15.8.3 24H241, Darwin 24.6.0. Raw archives remain in the private investigation workspace. This public summary omits serial numbers, MAC addresses and unrelated registry data. No Apple kernel collection or reconstructed driver binary is published here.
+**Platform:** Framework Laptop 13 Pro, macOS Sequoia 15.8.3 `24H241`, Darwin 24.6.0 and OpenCore DEBUG 1.0.8.
 
-## Reconnect timing
+**Coverage:** Attempts 104-109, November 18-19, 2026. This report groups confirmed port, receiver and battery observations. The [attempt log](attempt-log.md) preserves the individual runs, and [technical findings](../TECHNICAL-FINDINGS.md) provide subsystem context. Raw captures remain private, with serial numbers, MAC addresses and unrelated registry data omitted. No Apple kernel collection or reconstructed driver binary is published here.
+
+## Contents
+
+- [Current result and limits](#current-result-and-limits)
+- [USB mapping and enumeration](#usb-mapping-and-enumeration)
+- [Receiver reconnect timing](#receiver-reconnect-timing)
+- [Battery and charger reporting](#battery-and-charger-reporting)
+- [Validation and evidence limits](#validation-and-evidence-limits)
+- [Capture checksums](#capture-checksums)
+- [Credits](#credits)
+
+## Current Result and Limits
+
+| Area | Confirmed evidence | Boundary |
+| --- | --- | --- |
+| USB mapping | Explicit map publishes all 12 XHCI and five TXHC ports. | Connector metadata, other physical ports and Type-C orientation need qualification. |
+| External devices | SD storage enumerates at 5 Gb/s. Logitech M330 buttons, scrolling and reconnect work on top-right XHCI HS02. | Tested configuration, not broad USB compatibility. |
+| Reconnect | Latest six captures reached HID startup in 0.52-0.54 s. | An earlier trial required one retry. Driver timestamps exclude physical insertion and first input. |
+| Battery | SMCBatteryManager publishes one battery and adapter, with AC/battery/AC transitions. | Cold-boot capture, not restart reliability, capacity calibration or long-run accuracy. |
+| Power management | Battery state changes are visible in the captured phases. | These results do not establish sleep/wake or CPU power efficiency. |
+
+## USB Mapping and Enumeration
+
+Attempts 104-105 identified missing port creation and added USBToolBox 1.2.0 with an explicit Framework map. All 17 ports published, the Logitech receiver worked, and the webcam and fingerprint device enumerated. Enumeration alone does not qualify webcam video or fingerprint operation. Storage and receiver tests exercised different device classes, so a working flash drive alone had not established HID support.
+
+## Receiver Reconnect Timing
 
 Time is measured from the driver connection-handler entry to successful HID event-driver startup, not from physical insertion or the first input report.
 
@@ -14,7 +40,11 @@ Time is measured from the driver connection-handler entry to successful HID even
 
 Attempt 108 human insertion-to-pointer marks ranged from 0.985 to 1.552 s and include reaction time. Successful captured host creation used status 0x1102. Zero failures in one six-trial run does not invalidate the occasional failure in Attempt 107 or establish general USB stability.
 
-## Battery transitions, Attempt 109
+The scoped reset window improved the tested receiver path without establishing a general controller timing policy. Keep driver-relative startup timing separate from the manually observed insertion-to-pointer interval.
+
+## Battery and Charger Reporting
+
+### Captured AC/battery/AC transitions
 
 | Phase | pmset | External power | Charging | Voltage |
 | --- | --- | --- | --- | --- |
@@ -24,7 +54,18 @@ Attempt 108 human insertion-to-pointer marks ranged from 0.985 to 1.552 s and in
 
 SMCBatteryManager 1.3.8 found one battery and one adapter. Full capacity was 4514 mAh, design capacity 4640 mAh and cycle count 42. The withdrawn frozen-status report is not recorded as a confirmed defect. Driver source defines quick/normal polling of 1/60 seconds plus notifications. UI latency was not measured. Sleep/wake, CPU power efficiency and measurement accuracy were not established.
 
-## Original capture archive digests
+The percentage changed across the capture rather than remaining fixed. These phase observations establish charger-state publication, not the accuracy of the reported charge or capacity. A battery-service match, a visible UI percentage and completed system sleep are separate qualifications.
+
+## Validation and Evidence Limits
+
+All staged EFIs passed matching OpenCore 1.0.8 validation and file-reference checks. Mounted-file matches were recorded for Attempts 104-105, but were not independently captured for Attempts 106-109. Staging validation is distinct from proof of deployed bytes. Attempts 106-109 include explicit active-mode and successful hook/plugin evidence in the boot captures.
+
+Battery polling intervals are source-defined behavior, while the actual UI response latency was not measured. No persistent power-setting change was requested by the battery collector. Restart behavior, charge-limit and full-charge boundaries, sleep/wake and long-run reporting require separate evidence.
+
+## Capture Checksums
+
+<details>
+<summary>Expand original private capture digests</summary>
 
 These SHA-256 values identify the private source captures used for the journal and technical report.
 
@@ -37,6 +78,8 @@ These SHA-256 values identify the private source captures used for the journal a
 | 108 | `attempt-108-20261119-102959-755.tgz` | `619d23ba15a9547e6f1b89568f9aac30b457c2743d9e58c74a1b7766e9f5dd30` |
 | 109 | `attempt-109-20261119-104839-669.tgz` | `2cee2e504cc2928524c8c525be96db561f7329c49e7e86f6d1525655a241c479` |
 
-All staged EFIs passed matching OpenCore 1.0.8 validation and file-reference checks. Mounted-file matches were recorded for Attempts 104-105, but were not independently captured for Attempts 106-109. Staging validation is distinct from proof of deployed bytes. Attempts 106-109 include explicit active-mode and successful hook/plugin evidence in the boot captures.
+</details>
 
-Credits and full context are in the [technical findings](../TECHNICAL-FINDINGS.md#credits-and-references).
+## Credits
+
+[USBToolBox](https://github.com/USBToolBox/kext), Lilu and DebugEnhancer supplied the mapping and tracing foundations. VirtualSMC and SMCBatteryManager supplied battery publication. The Framework map and reset-window experiment were derived from this machine's captures and the exact installed kernel collection. See the [full credits and references](../TECHNICAL-FINDINGS.md#credits-and-references).
