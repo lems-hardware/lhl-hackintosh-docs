@@ -2,7 +2,7 @@
 
 **Coverage:** Boot attempts 1-240, through December 2, 2026\
 **Platform:** Framework Laptop 13 Pro, Intel Panther Lake  
-**Evidence:** [Boot attempt journal](logs/fw13p-attempts-sequoia.md) and [visual archive](logs/fw13p-visual-sequoia/)
+**Evidence:** [Boot attempt journal](logs/attempt-log.md) and [visual archive](logs/boot-photos/)
 
 ## Summary
 
@@ -34,7 +34,7 @@ The certificate-scoped strict-host route now passes public Metal discovery, comp
 
 I started with removable EFI changes, firmware settings, and read-only diagnostics. Later, I tested an offline installation on a dedicated internal APFS partition. I used separate kernel collections to analyze Recovery and the installed system. Symbols, addresses, and binary patches in this report refer to their specific build.
 
-The [attempt journal](logs/fw13p-attempts-sequoia.md) provides the chronological account. Some early EFI folders originally had separate Test numbers. In particular, the shared xHCI start trace called Test 17 in early notes corresponds to journal Attempt 25. I recorded reaching Terminal in the journal under Attempt 40. I later confirmed that I had booted the Attempt 37 EFI.
+The [attempt journal](logs/attempt-log.md) provides the chronological account. Some early EFI folders originally had separate Test numbers. In particular, the shared xHCI start trace called Test 17 in early notes corresponds to journal Attempt 25. I recorded reaching Terminal in the journal under Attempt 40. I later confirmed that I had booted the Attempt 37 EFI.
 
 ## 1. UEFI-to-kernel transition and CPU compatibility
 
