@@ -2,7 +2,7 @@
 
 **Platform:** Framework Laptop 13 Pro, Arc B390 `8086:B082` revision 04, macOS Sequoia 15.8.3 `24H241`, Darwin 24.6.0 and OpenCore DEBUG 1.0.8. Graphics, media and display IP are 30.00. The firmware framebuffer is 2880 by 1920 with a 22118400-byte allocation.
 
-**Coverage:** Attempts 110-252, November 19-December 3, 2026. This report groups the evidence by the problem being tested. The [attempt log](attempt-log.md) preserves every run, including failed diagnostics. [Technical findings](../TECHNICAL-FINDINGS.md) explain the wider system investigation.
+**Coverage:** Attempts 110-261, November 19-December 4, 2026. This report groups the evidence by the problem being tested. The [attempt log](attempt-log.md) preserves every run, including failed diagnostics. [Technical findings](../TECHNICAL-FINDINGS.md) explain the wider system investigation.
 
 ## Contents
 
@@ -24,9 +24,9 @@
 | GPU backend | Both GTs initialize, GuC runs, and six engines complete commands and GPU memory writes. | Initialization alone does not establish display acceleration. |
 | Application rendering | Private Vulkan/Metal workloads and strict-host public Metal compute, exact offscreen output and twelve visibly changing presentation frames pass. | Bounded test applications, not general API compatibility or accelerated WindowServer. |
 | Imported memory | Checked host imports, shared-surface IPC, native-task quotas and a short 2 GiB cumulative asynchronous run pass. | Pending-work termination required an engine reset in Attempt 198. General invalidation and extended stability remain open. |
-| Display pipe | Attempt 238 independently matched all 147456 captured destination pixels after one CPU framebuffer copy. | Vblank and flips were disabled. This is not GPU-rendered scanout. |
-| WindowServer | Corrected transport/discovery and framebuffer backing let actual WindowServer initialize the B390, Vulkan and a render pipeline. Attempts 248-249 each survived a full 40-second trial, with restoration and cleanup passing. | Software composition, severe lag and visual defects remain. No qualified accelerated compositor output or extended stability. |
-| Presentment selection | Exact Sequoia code rejects the captured unknown-vendor IONDRVFramebuffer topology. A native inheritance specimen matched the installed class size and 391 inherited slots. | Static selection/ABI evidence, not live decision tracing, a loaded replacement framebuffer or native scanout. |
+| Display pipe | Attempt 258 matched all 147456 destination pixels through the inherited framebuffer. Actual WindowServer later completed 609 head-4 copies with zero copy failures. | CPU copies to the firmware aperture, not native GPU scanout or independently checked output for every compositor frame. |
+| WindowServer | Attempt 259 captured actual SkyLight/NVMTL Metal rendering and display-pipe presentation after the earlier bounded software trials. | Cursor trails, black regions and profile-shape defects remain. Later host-import refusals, device loss and encoder recursion prevent stable accelerated desktop qualification. |
+| Presentment selection | A genuine IONDRVFramebuffer subclass became sole boot-panel owner in Attempt 257 and was adopted as head 4 with vendor mask 16 in Attempt 258. | Inherited boot-panel operations, not native display modesetting or general runtime ABI qualification. |
 
 A named-process public discovery result does not establish support for every application. A visible test window does not establish that WindowServer itself is accelerated. The current desktop still uses the firmware display path.
 
@@ -211,7 +211,25 @@ Our sole recorded framebuffer is IONDRVFramebuffer named .Display_boot. It match
 
 Attempt 252 checked whether a genuine subclass could retain Apple's working boot-panel implementation. After two collector stops at absent standalone driver files, the final capture passed all 13 commands. The current SystemKC matched the preserved bytes, and its IONDRVSupport/IOGraphicsFamily UUIDs matched the loaded drivers. The native specimen compiled against macOS 26.2 SDK headers with a macOS 15.0 deployment minimum. Parent and subclass sizes were both 768 bytes, matching the installed parent. Independent static analysis matched all 391 inherited virtual-method slots examined, with all 417 imports externally defined in the preserved collections. The actual matching path remained display on IOPCIDevice, score 20000, in the IOFramebuffer category.
 
-Attempts 250-252 kept WindowServer PID 161 and all checked graphics controls off. The class-size and slot results support an inherited framebuffer candidate, but no linked subclass was loaded or booted. Early EFI injection still lacks the SystemKC superclass information, as the earlier dependency investigation established. Actual matching order, exclusive ownership, panel initialization and the presentment/transaction contract remain to qualify. The NVMTL visual-correctness lead remains a separate issue.
+Attempts 250-252 kept WindowServer PID 161 and all checked graphics controls off. At that point the class-size and slot results supported an inherited framebuffer candidate, but no linked subclass had been loaded or booted. Early EFI injection still lacks the SystemKC superclass information, as the earlier dependency investigation established. The following experiments qualified matching, exclusive ownership, panel initialization and bounded presentation. The NVMTL visual-correctness lead remains a separate issue.
+
+### Inherited boot-panel ownership and presentation, Attempts 253-258
+
+I linked a genuine LHLIntelBootFramebuffer subclass against the exact installed collections, retaining Apple's IONDRVFramebuffer implementation rather than changing a registry name. Attempts 253-255 qualified linking, the final installed bundle path and a private APFS transaction rehearsal. The candidate preserved the existing collection members and BootKC/SystemKC dependencies. These preparatory runs did not load it or replace the installed collection.
+
+Attempt 256 qualified both replacement and in-place-overwrite restoration paths on a private APFS image, with deliberate refusals for unknown collection content, changed bundle content and a populated ACL. The matching Recovery helper then verified the real target and backup read-only. Normal macOS installation and approval produced a six-member auxiliary collection. On its default-off boot the subclass declined its probe, leaving Apple’s framebuffer as sole owner. Display and input behaved normally. The actual installed framebuffer restoration has not been exercised in Recovery, so the private-image rehearsal and real read-only verification must remain distinct.
+
+Attempt 257 enabled only the framebuffer opt-in. The genuine subclass completed inherited startup and became the sole .Display_boot owner, retaining the 22118400-byte aperture. The staged EFI passed OpenCore 1.0.8 validation, 97 file hashes and 69 file references, with a separate default-off rollback. Display, keyboard and touchpad remained normal. Attempt 258 then enabled the existing GPU backend and retained this owner as head 4, with vendor mask 16 and registration/pipe masks 16. A single patterned IOSurface completed the presentation path and all 147456 independently captured destination pixels matched. Timing replies described 2880 by 1920 at 60 Hz, not a measured physical clock or hardware modeset. The pattern appeared and input stayed responsive. This is inherited firmware-aperture ownership and CPU presentation, not native GPU scanout.
+
+### December 4, 2026 - WindowServer Metal rendering and failure isolation, Attempts 259-261
+
+Keeping the previously tested signed runtime, Attempt 259 restarted actual WindowServer with the inherited framebuffer. CoreDisplay reported `woke on GPU: Intel`. The measured compositor survived its roughly 40-second observation, and its sample entered SkyLight MetalContext update/commit/wait, NVMTL render encoding, indexed draws, Vulkan descriptor binding and texture allocation. The display pipe recorded 609 successful head-4 copies and no copy failures, while the legacy software-swap copy counter stayed zero. These are presentation-copy counts, not 609 independently verified GPU frames. I observed smoother pointer movement and a desktop wallpaper, alongside cursor trails, leftover pixels, black regions around the login clock and diamond-shaped profile corners. Actual compositor Metal execution is established, but correct or stable accelerated desktop output is not.
+
+Two separately supplied crash reports showed that the successful observation did not cover the whole session. The measured compositor later faulted at a stack guard, with 254 RenderEncoder and 254 SetScissor frames alternating. A later compositor aborted in CoreDisplay after admission closed. Built-in Recovery restored all three original runtime roots, and fresh-boot cleanup passed. That runtime rollback does not establish that the separately installed framebuffer collection was restored.
+
+Attempt 260 examined exact SkyLight code and the retained logs without activating graphics or reading WindowServer memory. Eight host-import refusals preceded a queue submission returning -4, VK_ERROR_DEVICE_LOST. The backend disabled itself, SkyLight received completion error 0x1, and later command-buffer creation returned nil. Exact code stores the nil render-encoder result, restores scissor state, then re-enters encoder creation, explaining the downstream recursion. The first import refusal predates the earliest inferred admission closure, so withdrawal cannot explain every refusal. The evidence does not establish why imports failed or whether they caused the device loss. The original allocation result and underlying DRM/IOKit error were not captured.
+
+Attempt 261 therefore added a failure-only libdrm observer while preserving transport routing, retries and returned errno. Twelve local cases passed. The native ad hoc library and isolated invalid-descriptor probe built successfully, retained their exports and emitted the expected EBADF event without opening the GPU. After correcting a collector parser for an exact clock-warning prefix, a same-build recheck completed all 11 commands. The log sender UUID matched the original library, WindowServer stayed unchanged and all six controls stayed off. This qualifies the isolated observer only. Project-certificate signing, strict-host qualification and observation of the real compositor failure remain pending.
 
 ## Build identities
 
@@ -240,7 +258,7 @@ The core derives from [InSnh-Gd/WTLIntelGfx 5ffc79fb9e53eb820899edd644b83681bea3
 
 The B082 branch selection changes the original B0A0 comparison at file offset 1868112. The manual stage ceiling changes the comparison at file offset 1857250. Both signatures were unique in the exact original binary and checked against disassembly. The first does not change any hardware ID. Attempt 120 retained the Attempt 119 core, and Attempt 123 retained the Attempt 122 core. The second adaptation retains the original bounds check, limiting requests progressively to 2, 3, 4, 5 and 6. Attempts 123-128 reuse the exact Attempt 122 EFI. Attempt 129 adds the accelerator, updates the boot marker and changes the core/SRCU accepted identity while keeping the SRCU algorithm unchanged. Automatic startup remained disabled at stage 0. Runtime OpenCore patch entries were removed after Attempts 115-116, and loaded UUID checks identified the adapted executable before each request.
 
-### Compositor and framebuffer artifacts, Attempts 246-252
+### Compositor and framebuffer artifacts, Attempts 246-261
 
 | Artifact | Identity | Scope |
 | --- | --- | --- |
@@ -249,6 +267,12 @@ The B082 branch selection changes the original B0A0 comparison at file offset 18
 | IONDRVSupport 599 | UUID 658C49F6-D61A-3AEB-BC56-B8EF5D1A1424 | Preserved/current SystemKC and loaded inventory match |
 | IOGraphicsFamily 599 | UUID CA8B49BC-3655-312C-91AA-FB848251C78E | Preserved/current SystemKC and loaded inventory match |
 | Inheritance specimen object | SHA-256 bce7a5003d8348ae8742ba0b97a9f7c91c08f73d9be8ce19610a69aeb3811ca7 | Compile-only object, never linked or loaded as a kext |
+
+| Signed inherited framebuffer 0.1.0 | UUID 142FE676-D892-326E-9FEC-DFFDD70E16DC, SHA-256 77dad0447e94516e4f4920979cb2ee7a684369a2e964a46a871b9e0d90ead5d7 | Linked in Attempt 253, booted default-off in 256 and opted in from 257 |
+| Manager-produced six-member auxiliary collection | SHA-256 b2ebad6b6f8eab2c1668782aa575a86c4c4bba09309ebd88152dc3773b078487 | Attempt 256 approval and subsequent framebuffer boots |
+| SkyLight | UUID 9E345008-24E3-32C8-9C57-81298BF2FA5F | Attempt 260 encoder/scissor analysis |
+| NVMTL compositor executable | UUID 5DEB2270-A748-3E2C-8650-2AF107B95BDE, SHA-256 235cecf28ee68741c7d9470342c183bdd71399257f56be252eb26dc42e77ad08 | Exact Attempt 259 backend-down branch analysis |
+| Ad hoc libdrm error observer | UUID E6A0AC09-2BB8-3966-8330-8CB462622F8C, SHA-256 b9e29049c164ba73998d3785c310573b84e2d47526ca58316789a84761ea7578 | Attempt 261 isolated probe only, not compositor-deployed |
 
 ### Async and userptr test components
 
@@ -361,7 +385,7 @@ The private Metal driver used for the later tests has UUID 5DEB2270-A748-3E2C-86
 
 </details>
 
-For Attempts 201-252, use the grouped sections above and the [complete attempt log](attempt-log.md). Diagnostic failures are retained there, rather than folded into a successful result.
+For Attempts 201-261, use the grouped sections above and the [complete attempt log](attempt-log.md). Diagnostic failures are retained there, rather than folded into a successful result.
 
 ## Capture checksums
 
@@ -509,6 +533,30 @@ Raw archives, Apple kernel collections, reconstructed binaries and unrelated reg
 | attempt-252-20261203-163912-687.tgz | 7e1b382aa2cdbc92017dd90103f19b4588b0c49ea94f63331f844ffb8ccc4d60 |
 | attempt-252-20261203-164656-655.tgz | 30b81272a0dd3ce4df63332bcca6c0b589270c2f9ce8ac1771bb86df2b04b499 |
 | attempt-252-20261203-165856-646.tgz | 69015be2474c7bc6c6dfd8b31a697c4ddc6e5b2ec69236e35cbcd783e8593af7 |
+
+| attempt-253-20261203-205920-683.tgz | 1c514893fd0cdcff2ab471a92d3622c4c61e19f23ec608a5bc886ebfd84b092e |
+| attempt-254-20261203-212435-845.tgz | 6944d97bdd4bca87f6f01464f368ba9170feeb78811ffc10e211cce0762783ba |
+| attempt-254-20261203-213144-636.tgz | f627b92391197ff71a01e6fa540281b3352fc6529da562867ce481bac31daf10 |
+| attempt-254-recovery-20261204-035225-239.tgz | 85ead869ae91f96b49f474788d3b58d4fccd53c806b246bbb2a77febef5c50c5 |
+| attempt-255-20261203-220833-749.tgz | efde319c6d7d20da9f525d92f0250be3bc84e0fde4dcf35c956192e7441d1de7 |
+| attempt-255-20261203-222021-696.tgz | 6eb8b3786601a56a315a244e69355d72587329dccf5d785f1ce1402a55d01c46 |
+| attempt-255-20261203-222736-650.tgz | c9cdb6c8336dd98e63268d90b4d17aa1e228e7b27249d1b6097495ba87dfb741 |
+| attempt-256-install-20261203-232914-666.tgz | a99ef408cb7189c0ef126d09ea70d2e69f25e6fde16aaed2a9fe424a4a363f28 |
+| attempt-256-postboot-20261203-233751-661.tgz | 7eabb1f296356b795e8f702a169df58e642c1551b5116eef25ea8f31685e907f |
+| attempt-256-prepare-20261203-230027-692.tgz | 9eb018c4b97271df2d8b154a844904ac7162edc9cdbe9615007f2edab991f562 |
+| attempt-256-prepare-20261203-230814-655.tgz | 6e98586f41521041d08502b3453fe66bcb46959e5eecff3d146bb1b142d98ef5 |
+| attempt-256-recovery-verify-20261204-051554-239.tgz | bd1fbcf95e4a77370654da3549c07f8603f47864cd8604e7e1580a6e8d9dfa18 |
+| attempt-257-20261204-001239-669.tgz | 930f1afa9276af353d66004e56593dc59abe0904c9a234ffa7d2e2f2168c3b77 |
+| attempt-258-20261204-093729-716.tgz | 08562f275085caaa64cee984922dc171af38efa61c8189815fb5a8ce8784b9d9 |
+| WindowServer-2026-12-04-100810.ips | 6679f26d7cf771c08dc12c247e1b47162eb69f07438c8193d5dafbfdd6ebba54 |
+| WindowServer-2026-12-04-100826.ips | ada3a889ea272bafc3ce0c956a9a7b0d6ba68e38a4b741a778152be7d0413fbd |
+| attempt-259-cleanup-20261204-101230-696.tgz | 2fbdae1ce41cac44d428207a6263a0b01a22ce8a9d93aa5ac37d26c88a926a89 |
+| attempt-259-prepare-20261204-095444-669.tgz | 68158b42840694b66463a6199794a03cd5838b725f8768da07ec38ed78384052 |
+| attempt-259-recovery-20261204-161059-264.tgz | 020ecb3951071612b1dde1d78498847823c85af3815ff59a4a9d65a7aacc97b3 |
+| attempt-259-trial-20261204-100659-684.tgz | 4c28e8d6827b370f7779b158f56701ffd1f451f9a173802d658aef1128daad95 |
+| attempt-260-20261204-103818-738.tgz | e25dcd808ead96c358ccf9b4c00caa8791afae5f2c792779aa9cab542a5cc7e2 |
+| attempt-261-20261204-110006-734.tgz | a19cf071faa760a365ff7f0726c87b8cf5761791b404388882bf9f069ae22264 |
+| attempt-261-20261204-111045-690.tgz | 536933612c6190b8a86177c45119c07e6d16df04d6dda59bfab4e81b10694e8c |
 
 </details>
 

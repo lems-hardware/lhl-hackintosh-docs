@@ -19,7 +19,7 @@ This hardware is not officially supported by macOS. Significant compatibility wo
 
 ## Current Progress
 
-**Research status: Experimental. Major WindowServer breakthrough on December 3, 2026 - the compositor now initializes the B390 and survives bounded trials. Accelerated desktop compositing remains unqualified.**
+**Research status: Experimental. Major WindowServer breakthrough on December 3, 2026 - the compositor now initializes the B390 and survives bounded trials. On December 4, its Metal rendering path was confirmed. Visual corruption and device loss still prevent stable accelerated desktop qualification.**
 
 | Component                       | Status                  | Notes                                                                                                                                                                                                                   |
 | ------------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -28,7 +28,7 @@ This hardware is not officially supported by macOS. Significant compatibility wo
 | macOS installation              | Working                 | Sequoia 15.8.3 installed offline to a dedicated internal APFS partition                                                                                                                                                 |
 | Installed desktop               | Working                 | Setup completed, desktop and System Settings reached                                                                                                                                                                    |
 | CPU compatibility               | Partial                 | Boots with CPUID spoofing and custom ACPI, macOS reports an unknown CPU                                                                                                                                                 |
-| Integrated graphics/display | Partial | Firmware panel retained. WindowServer initializes the B390 and survives two 40-second trials, but software composition, severe lag and visual defects remain. |
+| Integrated graphics/display | Partial | Inherited firmware panel retained. WindowServer uses the Metal rendering path and display-pipe copies, but visual corruption and later device loss remain. |
 | Internal keyboard               | Working                 | VoodooPS2                                                                                                                                                                                                               |
 | Touchpad                        | Working                 | Gestures, scrolling, and Trackpad settings work                                                                                                                                                                         |
 | USB controllers | Working in tested configuration | USBToolBox and an explicit map create all 12 XHCI and five TXHC ports. Connector types remain provisional, with other ports and Type-C orientation unverified. |
@@ -36,7 +36,7 @@ This hardware is not officially supported by macOS. Significant compatibility wo
 | External USB mouse | Working on tested port | Logitech M330 receiver buttons, scrolling and reconnect work on top-right XHCI HS02. Six latest reconnects reached HID startup in 0.52-0.54 s with a scoped 350 ms reset window. |
 | Native I²C touchpad             | Working                 | VoodooI2CHID and VoodooInput attach in polling mode for touch reports, appears to be reliable throughout experiments                                                                                                    |
 | Wi-Fi | Partial | Safari HTTPS, hours-long open 2.4 GHz use and reconnect confirmed. Secured networks and other bands remain unresolved. |
-| GPU acceleration | Experimental | Public Metal workloads pass. Actual WindowServer initializes Vulkan and a render pipeline. Correct accelerated desktop compositing remains unqualified. |
+| GPU acceleration | Experimental | Public Metal workloads pass. Actual WindowServer executes Metal rendering, but correct and stable accelerated desktop compositing remains unqualified. |
 | Onboard audio | Working in tested functions | ALC285 microphone, speakers, wired headphones, volume/mute and automatic jack switching work, including across restarts. Extended stability and sleep/wake remain unverified. |
 | Webcam | Enumerated | The internal webcam appears in USB and Camera inventories. Video capture has not been tested. |
 | Bluetooth | Not yet verified | Installed-system functional testing pending. |
@@ -55,12 +55,13 @@ These statuses may be hardware specific to this configuration or potentially eve
 - **Metal and imported memory, Attempts 168-198:** Enabled IOSurface imports, visible private-device presentation and a short 2 GiB cumulative async test. Pending-work termination still required an engine reset.
 - **Public Metal, Attempts 209-233:** Qualified certificate-scoped runtime loading, public discovery, compute, offscreen rendering and twelve visibly changing frames in strict Apple hosts.
 - **WindowServer breakthrough, December 3, 2026, Attempts 238-252:** Verified panel copying, corrected compositor DRM transport and framebuffer backing, then kept WindowServer running through two 40-second trials. Identified the boot framebuffer's presentment-selection blocker and verified a subclass interface. Desktop acceleration remains unqualified.
+- **Compositor Metal path, December 4, 2026, Attempts 253-261:** Booted a genuine inherited framebuffer, verified its presentation path and captured actual WindowServer Metal rendering with 609 successful display-pipe copies. Traced a later failure to host-import refusals, device loss and downstream encoder recursion. Visual correctness and stability remain unresolved.
 
 The [attempt log](logs/attempt-log.md) retains every intermediate test and failure. The [graphics evidence](logs/graphics-evidence.md) separates application rendering from display and compositor qualification.
 
 ## Documentation and Evidence
 
-- [Attempt log](logs/attempt-log.md) - the complete first-person record through Attempt 252.
+- [Attempt log](logs/attempt-log.md) - the complete first-person record through Attempt 261.
 - [Technical findings](TECHNICAL-FINDINGS.md) - subsystem analysis, configurations and remaining limits.
 - [Graphics evidence](logs/graphics-evidence.md) - rendering, memory, display and WindowServer results, with identities and capture digests.
 - [USB and power evidence](logs/usb-power-evidence.md) - port mapping, reconnect and battery/lid findings.
@@ -68,7 +69,7 @@ The [attempt log](logs/attempt-log.md) retains every intermediate test and failu
 
 ## Research Priorities
 
-1. **Graphics:** Qualify a real framebuffer/presentment integration after resolving compositor discovery and backing. Software composition, visual defects, native display takeover and pending-work retirement remain open.
+1. **Graphics:** Resolve host-import failures, queue device loss and visual corruption in the actual compositor path. Correct desktop rendering, native scanout and pending-work retirement remain open.
 2. **Power:** Qualify battery reporting across restarts, full sleep/resume and CPU power efficiency.
 3. **USB:** Test other ports, Type-C orientations and sleep/wake, and correct provisional connector metadata.
 4. **Wireless (paused):** Extend BE211 support to secured networks, other bands and more reconnect scenarios.
