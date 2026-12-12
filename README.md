@@ -19,7 +19,7 @@ This hardware is not officially supported by macOS. Significant compatibility wo
 
 ## Current Progress
 
-**Research status: Experimental. Major WindowServer breakthrough on December 3, 2026 - the compositor now initializes the B390 and survives bounded trials. On December 4, its Metal rendering path was confirmed. Visual corruption and device loss still prevent stable accelerated desktop qualification.**
+**Research status: Experimental. Major WindowServer breakthrough on December 3, 2026 - the compositor now initializes the B390 and survives bounded trials. On December 4, its Metal rendering path was confirmed. On December 12, an isolated actual-runtime trace confirmed failed-bind dependency selection leading to device loss. Visual corruption and device loss still prevent stable accelerated desktop qualification.**
 
 | Component                       | Status                  | Notes                                                                                                                                                                                                                   |
 | ------------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -57,11 +57,13 @@ These statuses may be hardware specific to this configuration or potentially eve
 - **WindowServer breakthrough, December 3, 2026, Attempts 238-252:** Verified panel copying, corrected compositor DRM transport and framebuffer backing, then kept WindowServer running through two 40-second trials. Identified the boot framebuffer's presentment-selection blocker and verified a subclass interface. Desktop acceleration remains unqualified.
 - **Compositor Metal path, December 4, 2026, Attempts 253-261:** Booted a genuine inherited framebuffer, verified its presentation path and captured actual WindowServer Metal rendering with 609 successful display-pipe copies. Traced a later failure to host-import refusals, device loss and downstream encoder recursion. Visual correctness and stability remain unresolved.
 
+- **Bind failure diagnosis, Attempts 262-266:** Identified the compositor's 128 MiB owner-budget refusals, then reproduced actual Mesa selecting an unsubmitted bind point and losing the device on subsequent valid work. The failure mechanism is confirmed in an isolated process. No production correction is qualified.
+
 The [attempt log](logs/attempt-log.md) retains every intermediate test and failure. The [graphics evidence](logs/graphics-evidence.md) separates application rendering from display and compositor qualification.
 
 ## Documentation and Evidence
 
-- [Attempt log](logs/attempt-log.md) - the complete first-person record through Attempt 261.
+- [Attempt log](logs/attempt-log.md) - the complete first-person record through Attempt 266.
 - [Technical findings](TECHNICAL-FINDINGS.md) - subsystem analysis, configurations and remaining limits.
 - [Graphics evidence](logs/graphics-evidence.md) - rendering, memory, display and WindowServer results, with identities and capture digests.
 - [USB and power evidence](logs/usb-power-evidence.md) - port mapping, reconnect and battery/lid findings.
@@ -69,7 +71,7 @@ The [attempt log](logs/attempt-log.md) retains every intermediate test and failu
 
 ## Research Priorities
 
-1. **Graphics:** Resolve host-import failures, queue device loss and visual corruption in the actual compositor path. Correct desktop rendering, native scanout and pending-work retirement remain open.
+1. **Graphics:** Investigate synchronization bookkeeping after refused host imports, while separately resolving working-set demand and visual corruption in the actual compositor path. Correct desktop rendering, native scanout and pending-work retirement remain open.
 2. **Power:** Qualify battery reporting across restarts, full sleep/resume and CPU power efficiency.
 3. **USB:** Test other ports, Type-C orientations and sleep/wake, and correct provisional connector metadata.
 4. **Wireless (paused):** Extend BE211 support to secured networks, other bands and more reconnect scenarios.

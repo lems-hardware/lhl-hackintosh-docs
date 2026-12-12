@@ -2,7 +2,7 @@
 
 **Platform:** Framework Laptop 13 Pro, Arc B390 `8086:B082` revision 04, macOS Sequoia 15.8.3 `24H241`, Darwin 24.6.0 and OpenCore DEBUG 1.0.8. Graphics, media and display IP are 30.00. The firmware framebuffer is 2880 by 1920 with a 22118400-byte allocation.
 
-**Coverage:** Attempts 110-261, November 19-December 4, 2026. This report groups the evidence by the problem being tested. The [attempt log](attempt-log.md) preserves every run, including failed diagnostics. [Technical findings](../TECHNICAL-FINDINGS.md) explain the wider system investigation.
+**Coverage:** Attempts 110-266, November 19-December 12, 2026. This report groups the evidence by the problem being tested. The [attempt log](attempt-log.md) preserves every run, including failed diagnostics. [Technical findings](../TECHNICAL-FINDINGS.md) explain the wider system investigation.
 
 ## Contents
 
@@ -24,8 +24,8 @@
 | GPU backend | Both GTs initialize, GuC runs, and six engines complete commands and GPU memory writes. | Initialization alone does not establish display acceleration. |
 | Application rendering | Private Vulkan/Metal workloads and strict-host public Metal compute, exact offscreen output and twelve visibly changing presentation frames pass. | Bounded test applications, not general API compatibility or accelerated WindowServer. |
 | Imported memory | Checked host imports, shared-surface IPC, native-task quotas and a short 2 GiB cumulative asynchronous run pass. | Pending-work termination required an engine reset in Attempt 198. General invalidation and extended stability remain open. |
-| Display pipe | Attempt 258 matched all 147456 destination pixels through the inherited framebuffer. Actual WindowServer later completed 609 head-4 copies with zero copy failures. | CPU copies to the firmware aperture, not native GPU scanout or independently checked output for every compositor frame. |
-| WindowServer | Attempt 259 captured actual SkyLight/NVMTL Metal rendering and display-pipe presentation after the earlier bounded software trials. | Cursor trails, black regions and profile-shape defects remain. Later host-import refusals, device loss and encoder recursion prevent stable accelerated desktop qualification. |
+| Display pipe | Attempt 258 matched all 147456 destination pixels through the inherited framebuffer. Actual WindowServer later completed 1074 head-4 copies in Attempt 263 with zero copy failures. | CPU copies to the firmware aperture, not native GPU scanout or independently checked output for every compositor frame. |
+| WindowServer | Attempt 259 captured actual SkyLight/NVMTL Metal rendering and display-pipe presentation after the earlier bounded software trials. | Cursor trails, black regions and profile-shape defects remain. Later owner-budget import refusals, device loss and encoder recursion prevent stable accelerated desktop qualification. Actual Mesa failed-point selection was reproduced separately in Attempt 266. |
 | Presentment selection | A genuine IONDRVFramebuffer subclass became sole boot-panel owner in Attempt 257 and was adopted as head 4 with vendor mask 16 in Attempt 258. | Inherited boot-panel operations, not native display modesetting or general runtime ABI qualification. |
 
 A named-process public discovery result does not establish support for every application. A visible test window does not establish that WindowServer itself is accelerated. The current desktop still uses the firmware display path.
@@ -231,9 +231,37 @@ Attempt 260 examined exact SkyLight code and the retained logs without activatin
 
 Attempt 261 therefore added a failure-only libdrm observer while preserving transport routing, retries and returned errno. Twelve local cases passed. The native ad hoc library and isolated invalid-descriptor probe built successfully, retained their exports and emitted the expected EBADF event without opening the GPU. After correcting a collector parser for an exact clock-warning prefix, a same-build recheck completed all 11 commands. The log sender UUID matched the original library, WindowServer stayed unchanged and all six controls stayed off. This qualifies the isolated observer only. Project-certificate signing, strict-host qualification and observation of the real compositor failure remain pending.
 
+### Refused imports and missing bind dependencies, Attempts 262-266
+
+Attempt 262 signed the exact DRM observer with the project certificate and qualified it in the strict Apple host. All 86 commands passed. The negative controls remained rejected, the host kept its validation flags, and the full 1024-word guarded GPU fill matched. Successful discovery still produced query errors 22, 19 and 22. Those events were not workload failures. Invalid-descriptor logging preserved EBADF and the exact sender identity.
+
+Attempt 263 first stopped before activation because independently launched CLT Python 3.9.6 processes compared process-relative monotonic timestamps. Native clock probes reproduced the reference mismatch. Shared deadlines were corrected to use explicit system-wide CLOCK_MONOTONIC, without extending the guard timeout. The corrected five-minute compositor trial reached the login screen and then the desktop. I briefly moved the pointer before the desktop froze. Login retained cursor trails, the diamond profile image and the black clock region, while persistent trails were not observed in the brief desktop interval.
+
+All 111 trial commands returned zero, but the compositor replaced itself after 57.35 seconds and the requested observation did not complete. The pipe counted 1074 successful CPU copies. Six VM_BINDs reached the driver through IOKit and returned ENOMEM before admission closed. Kernel diagnostics identify the native owner's 128 MiB userptr budget. At the first refusal, 132927488 bytes were live and the next request exceeded that limit by 94208 bytes. A later EXEC returned EINVAL, NVMTL reported device loss and downstream command-buffer refusals followed. The supplied crash report belongs to a later CoreDisplay abort after closure, so the measured compositor's stack is missing. Recovery restored all three original roots with all 23 saved native snapshots matching, and cleanup passed all ten commands.
+
+Independent allocation-ledger reconstruction reconciled all saved admissions and releases. Six framebuffer-sized allocations were live at the first refusal, but equal size does not identify their surfaces. Global records and bytes reached zero before the replacement process imported anything. This rules out counter drift and permanent old-process retention in that capture, without deciding whether allocations could retire earlier within the original process.
+
+Attempt 264 isolated the dependency behavior using two 4 KiB pages, a real task-scoped slot-allocation refusal and sync-only EXEC. Point 1 completed before and after refusal. Missing point 2 returned EINVAL. A successful retry at point 3 completed on the same VM and queue. Both imports were released and all 64 commands passed, with WindowServer unchanged. This test chose its own points rather than exercising Mesa allocation.
+
+Attempt 265 then reviewed the exact deployed image against comparative upstream source pinned at 5074524788af6f390ce02f0f154f48a64104e70a. The source reserves a point before VM_BIND, unlocks without conditional publication and reads the last reserved point for later execution. Native execution of seven extracted unchanged functions reproduced failed-point selection through 26 modeled events, including both deterministic reader/retry orderings. The simulated backend supplied the missing-point error. The image embeds git-1e7a745f27, whose exact source remains unresolved. Comparative-source results do not qualify that deployed revision.
+
+Attempt 266 closed the actual-runtime selection gap in a disposable process using the exact copied Mesa image. After A completed at timeline point 12, importing B reserved point 13 and the kernel refused it with ENOMEM. B returned VK_ERROR_OUT_OF_HOST_MEMORY with no memory handle. Resubmitting only valid A retained the same queue, batch address and binary output descriptor, but Mesa selected WAIT 13. No successful covering bind intervened. The real EXEC returned EINVAL and Vulkan QueueSubmit returned VK_ERROR_DEVICE_LOST. All 74 commands passed and all 86 boundary events were independently reviewed. This confirms the sequence in the actual runtime under the tested direct ioctl route.
+
+The fault child retained backing until process exit to avoid the unmodified teardown wait. Both imported A pages across the two children were released, final allocation and task-reference counters were zero, and no new reset, timeout or hang marker appeared in the intact kernel interval. WindowServer remained PID 161 and controls ended at zero. The installed original Mesa, protected restoration state, quotas, framebuffer, kernel and security settings were retained. A prior collector identity refusal remains integrated into the same attempt.
+
+The actual-runtime reproduction used a slot-allocation failure through direct ioctl. The compositor used an owner-budget refusal through XGDR. Its original descriptors remain unavailable. No production correction was made. Allocation lifetime, pending-work retirement, visual corruption and native scanout remain separate qualification boundaries.
+
 ## Build identities
 
 These identities describe the named captures, not one universal current build. Signed installed executables and unsigned build outputs can share a UUID while having different hashes. Address and ABI claims apply only to their matched binary.
+
+### Bind diagnosis runtime, Attempts 263-266
+
+| Artifact | SHA-256 | Role |
+| --- | --- | --- |
+| Isolated/compositor candidate libvulkan_intel.dylib | 888ec9167cbaac38c033bcd04bf97de828d29b4b858eae009d44fc44dcca9c89 | Embedded Mesa 26.3.0-devel git-1e7a745f27, exact source unresolved |
+| Signed observer libdrm.2.dylib | c4b7d781c8c33e1d66bf01cce671a4f01cc6eeb1805b87b68ede9c6f5506f441 | Unchanged signed observer used in the later isolated captures |
+| Protected installed original Mesa | 67954e43cb2b805ad6397b979c453bdedf5d5cb07a0302ae95917f2253e1f92f | Separately checked original, not the relocated isolated image |
 
 ### Core variants
 
@@ -385,7 +413,7 @@ The private Metal driver used for the later tests has UUID 5DEB2270-A748-3E2C-86
 
 </details>
 
-For Attempts 201-261, use the grouped sections above and the [complete attempt log](attempt-log.md). Diagnostic failures are retained there, rather than folded into a successful result.
+For Attempts 201-266, use the grouped sections above and the [complete attempt log](attempt-log.md). Diagnostic failures are retained there, rather than folded into a successful result.
 
 ## Capture checksums
 
@@ -557,6 +585,13 @@ Raw archives, Apple kernel collections, reconstructed binaries and unrelated reg
 | attempt-260-20261204-103818-738.tgz | e25dcd808ead96c358ccf9b4c00caa8791afae5f2c792779aa9cab542a5cc7e2 |
 | attempt-261-20261204-110006-734.tgz | a19cf071faa760a365ff7f0726c87b8cf5761791b404388882bf9f069ae22264 |
 | attempt-261-20261204-111045-690.tgz | 536933612c6190b8a86177c45119c07e6d16df04d6dda59bfab4e81b10694e8c |
+| attempt-262-20261204-151711-681.tgz | ef459996e1c975b7bb41b958166daf4cb366f3747fcca88cf1291b869db8bab8 |
+| attempt-263-trial-20261204-160913-652.tgz | 2934c2b39ddf7c523933026d9d7f9829c2daee0d665b3f355b87742db69ce906 |
+| attempt-263-recovery-20261204-221524-264.tgz | e7c65a78cdf075a7c5b9db3f13f35852fbc01fd3a5cc6c9bd1238cf999b55915 |
+| attempt-263-cleanup-20261204-161821-763.tgz | 991d8bfec62afd03fbb6e4f101824aee058cd2ea250fec40d547516df034b0c6 |
+| attempt-264-20261212-142202-666.tgz | 9926846dea162cf8de75440a43247cc0df17be165c8f7cb4f9af9986feb1f15d |
+| attempt-265-20261212-145625-666.tgz | 675ed12e8cb8b9105705d38a7bb9a08ef2507ba1d276c49f239ec90a46eee7f5 |
+| attempt-266-20261212-153052-635.tgz | e86af1a8936c33ac20918789a3974c05c08b3326d07f68fac2e59c6a56b67e0c |
 
 </details>
 
