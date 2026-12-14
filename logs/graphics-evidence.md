@@ -2,7 +2,7 @@
 
 **Platform:** Framework Laptop 13 Pro, Arc B390 `8086:B082` revision 04, macOS Sequoia 15.8.3 `24H241`, Darwin 24.6.0 and OpenCore DEBUG 1.0.8. Graphics, media and display IP are 30.00. The firmware framebuffer is 2880 by 1920 with a 22118400-byte allocation.
 
-**Coverage:** Attempts 110-266, November 19-December 12, 2026. This report groups the evidence by the problem being tested. The [attempt log](attempt-log.md) preserves every run, including failed diagnostics. [Technical findings](../TECHNICAL-FINDINGS.md) explain the wider system investigation.
+**Coverage:** Attempts 110-271, November 19-December 14, 2026. This report groups the evidence by the problem being tested. The [attempt log](attempt-log.md) preserves every run, including failed diagnostics. [Technical findings](../TECHNICAL-FINDINGS.md) explain the wider system investigation.
 
 ## Contents
 
@@ -12,6 +12,7 @@
 - [Memory ownership, asynchronous work and presentation](#memory-ownership-asynchronous-work-and-presentation)
 - [Strict-host loading and public Metal](#strict-host-loading-and-public-metal)
 - [Display timing and WindowServer](#display-timing-and-windowserver)
+- [Synchronization correction and retirement](#synchronization-correction-and-retirement)
 - [Build identities](#build-identities)
 - [Detailed attempt index](#detailed-attempt-index)
 - [Capture checksums](#capture-checksums)
@@ -26,6 +27,7 @@
 | Imported memory | Checked host imports, shared-surface IPC, native-task quotas and a short 2 GiB cumulative asynchronous run pass. | Pending-work termination required an engine reset in Attempt 198. General invalidation and extended stability remain open. |
 | Display pipe | Attempt 258 matched all 147456 destination pixels through the inherited framebuffer. Actual WindowServer later completed 1074 head-4 copies in Attempt 263 with zero copy failures. | CPU copies to the firmware aperture, not native GPU scanout or independently checked output for every compositor frame. |
 | WindowServer | Attempt 259 captured actual SkyLight/NVMTL Metal rendering and display-pipe presentation after the earlier bounded software trials. | Cursor trails, black regions and profile-shape defects remain. Later owner-budget import refusals, device loss and encoder recursion prevent stable accelerated desktop qualification. Actual Mesa failed-point selection was reproduced separately in Attempt 266. |
+| Bind synchronization | Actual-runtime failed-point selection is confirmed in Attempt 266. The comparative-source correction passes 27 modeled cases, including native macOS qualification. | Exact deployed Mesa source and corrected native-runtime integration remain unqualified. Retirement models and static source-lineage checks do not establish deployed kernel quiescence. |
 | Presentment selection | A genuine IONDRVFramebuffer subclass became sole boot-panel owner in Attempt 257 and was adopted as head 4 with vendor mask 16 in Attempt 258. | Inherited boot-panel operations, not native display modesetting or general runtime ABI qualification. |
 
 A named-process public discovery result does not establish support for every application. A visible test window does not establish that WindowServer itself is accelerated. The current desktop still uses the firmware display path.
@@ -251,6 +253,30 @@ The fault child retained backing until process exit to avoid the unmodified tear
 
 The actual-runtime reproduction used a slot-allocation failure through direct ioctl. The compositor used an owner-budget refusal through XGDR. Its original descriptors remain unavailable. No production correction was made. Allocation lifetime, pending-work retirement, visual corruption and native scanout remain separate qualification boundaries.
 
+## Synchronization correction and retirement
+
+### Reserved and accepted dependencies, Attempts 267-268
+
+The correction was developed separately from installed components in pinned comparative Mesa 5074524788af6f390ce02f0f154f48a64104e70a. The actual examined runtime embeds git-1e7a745f27, whose full source remains unresolved. The candidate is source-level work, not a qualified replacement dylib.
+
+Attempt 267 separates reservation from accepted dependency publication under the existing mutex. Valid A no longer selects refused B's missing point. Nineteen of 22 modeled cases qualified, with out-of-order queues, actual retirement and counter exhaustion explicitly unresolved. The native capture completed all 94 commands and 88 case executions with matched identities and the same limits.
+
+Attempt 268 adds an explicit predecessor wait before a new accepted signal and refuses reservation at UINT64_MAX without wrapping. All four audited producers preserve their result conventions, including positive performance descriptors and metrics temporary-sync cleanup. Actual unchanged comparative Mesa cleanup functions run against retained-reference and deliberately broken-reference models. All 27 new-candidate contracts pass, while the earlier candidate reproduces the ordering and wrap failures. Native macOS completed 114 commands and 108 executions, with 54 declared inputs, 57 staged files and 1646 paired calls independently checked. Both compiler names identify Apple Clang 17, one native compiler implementation. Local instrumented runs are separate evidence and disabled leak detection only in their subprocesses.
+
+### Release preconditions and static callers, Attempts 269-270
+
+The retained Trace 0.6.3 free hook releases pages when called and has no independent completion check. Attempt 269 combines unchanged retained release helpers and comparative core destruction functions with simulated fences, callbacks, workqueues and page holds. Native macOS completed 28 commands and 24 executions covering all twelve expected outcomes. Independent review checked 300 ordered events. Deferred work, release ordering, duplicate free and partial-construction cleanup match the models. Cases 6-8 deliberately violate caller assumptions and detect early release. They are synthetic negatives, not live kernel fault reproductions.
+
+Attempt 270 statically enumerated three direct VMA-destroy calls, five unlocked-wrapper calls and seven VM-close call sites in the retained core. Successful bind processing passes its returned fence. VM close and the unlocked wrapper explicitly use NULL fences. GuC kill queues work, with finalization and VM-reference release continuing asynchronously. The reviewed locks do not explicitly wait for hardware completion. These facts identify the required caller-quiescence proof without establishing that a deployed early-release fault occurs. Error-signaled hardware fences and partial-acceptance paths retain separate qualification limits. The retained callback routine has no ENOMEM path, narrowing the earlier injected error control to a synthetic condition. Twenty-three static predicates corroborate the saved instructions and direct caller inventory, not whole-program concurrency correctness.
+
+### Published-artifact continuity, Attempt 271
+
+The archived original matches Git blob 83f6ebb55f8e8f7341ec6591aad8aaeae27e940f from Mubai revision 180a42fafd1e1b8116bdc1f0312dec54be3812c5. Its pinned recipe identifies the WTL fork and Linux/drm-kmod/FreeBSD inputs. Sixteen selected lifecycle bodies, addresses and lengths match the retained core byte for byte.
+
+The native copied-file audit completed three successful commands with empty stderr. All eighteen declared inputs match staging, sixteen returned non-binary inputs match their snapshots and eleven fetched files match pinned Git blob identities. Native symbols confirm the sixteen addresses, and load headers and UUID inspection agree with the retained core. The returned analysis exactly matches the local comparison. The two copied binaries were not archived in the return, so their declared identities and function hashes were checked against retained workspace copies rather than independently returned binary bytes.
+
+The source timeout handler contains a scheduling-disable wait before error signaling on covered paths. Final CPU-file-reference release is a different guarantee from GPU completion. A recipe, textual anchors and selected-code continuity do not establish all generated source or every cancellation/reset branch. No patch, build, GPU access, installed-runtime exchange or WindowServer action occurred in Attempts 269-271. Attempts 267-268 also stayed in the isolated source/model environment. Attempt 266 remains the latest actual GPU-runtime evidence. No corrected deployed runtime, complete kernel lifetime guarantee or connection to the login rendering defects is qualified.
+
 ## Build identities
 
 These identities describe the named captures, not one universal current build. Signed installed executables and unsigned build outputs can share a UUID while having different hashes. Address and ABI claims apply only to their matched binary.
@@ -262,6 +288,16 @@ These identities describe the named captures, not one universal current build. S
 | Isolated/compositor candidate libvulkan_intel.dylib | 888ec9167cbaac38c033bcd04bf97de828d29b4b858eae009d44fc44dcca9c89 | Embedded Mesa 26.3.0-devel git-1e7a745f27, exact source unresolved |
 | Signed observer libdrm.2.dylib | c4b7d781c8c33e1d66bf01cce671a4f01cc6eeb1805b87b68ede9c6f5506f441 | Unchanged signed observer used in the later isolated captures |
 | Protected installed original Mesa | 67954e43cb2b805ad6397b979c453bdedf5d5cb07a0302ae95917f2253e1f92f | Separately checked original, not the relocated isolated image |
+
+### Source-only qualification, Attempts 267-271
+
+| Input | Identity | Qualification |
+| --- | --- | --- |
+| Comparative Mesa | 5074524788af6f390ce02f0f154f48a64104e70a | Separate source correction and simulated backend, not exact deployed-source qualification |
+| Published original core | SHA-256 cc6dbfb14a9002f52a75955da428e4ce398044ef94d795ff683a3a25eff38972 | Git blob 83f6ebb55f8e8f7341ec6591aad8aaeae27e940f in Mubai's pinned repository |
+| Retained adapted core | SHA-256 281e42700bf1321793856798d243f101c43daf95ade762255e025ffd8ede4f79 | UUID 711C3CE5-C9AE-5311-AFFC-4E6AE247F529, sixteen audited lifecycle bodies match the published artifact |
+| Native host compiler | Apple Clang 17, clang-1700.6.4.2 | Both compiler names identify the same implementation |
+| Build-recipe sources | WTL fork 5ffc79fb9e53eb820899edd644b83681bea3aa39 and Mubai 180a42fafd1e1b8116bdc1f0312dec54be3812c5 | Pinned source lineage, not full build reproduction |
 
 ### Core variants
 
@@ -413,7 +449,7 @@ The private Metal driver used for the later tests has UUID 5DEB2270-A748-3E2C-86
 
 </details>
 
-For Attempts 201-266, use the grouped sections above and the [complete attempt log](attempt-log.md). Diagnostic failures are retained there, rather than folded into a successful result.
+For Attempts 201-271, use the grouped sections above and the [complete attempt log](attempt-log.md). Diagnostic failures are retained there, rather than folded into a successful result.
 
 ## Capture checksums
 
@@ -592,9 +628,13 @@ Raw archives, Apple kernel collections, reconstructed binaries and unrelated reg
 | attempt-264-20261212-142202-666.tgz | 9926846dea162cf8de75440a43247cc0df17be165c8f7cb4f9af9986feb1f15d |
 | attempt-265-20261212-145625-666.tgz | 675ed12e8cb8b9105705d38a7bb9a08ef2507ba1d276c49f239ec90a46eee7f5 |
 | attempt-266-20261212-153052-635.tgz | e86af1a8936c33ac20918789a3974c05c08b3326d07f68fac2e59c6a56b67e0c |
+| attempt-267-source-regression-20261213-144727-667.tgz | d7dfc991c58510671207cf8d52a19b5995d557d329937340890c360ba2398c9a |
+| attempt-268-source-regression-20261213-153842-687.tgz | dfcbf88c38d670cdc099363b7783ab013721a43fed14e87c925b2a5837795f28 |
+| attempt-269-lifetime-contract-20261213-232010-667.tgz | 9572385d5b65397f31265a3a9e7b681f070d037626a21b1ec2c12770dd78622f |
+| attempt-271-source-audit-20261214-004553-671.tgz | f585b3e5c042264207adc4bd39b4182435ff222fd8f6ad2388de5a4454f941af |
 
 </details>
 
 ## Credits
 
-The local sleepable SRCU compatibility route uses Lilu and DebugEnhancer. The core and diagnostic groundwork belongs to watchthelight, InSnh-Gd, Mubai and upstream contributors. NullMoth provides the shared accelerator foundation, and NVIDIA open-gpu-kernel-modules supplies build headers. [MeowXE3](https://github.com/cuadra8998/MeowXE3) supplied the original 1.0.12 packaged Intel Vulkan ICD and libdrm used unchanged here, with credit to Mesa/ANV, Intel, libdrm and the NullMoth port contributors. Khronos supplies the Vulkan headers, glslang and SPIR-V validation tools used in my helpers. [ericek111's virtualized Xe3 work](https://github.com/ericek111/vibe-nullmoth-xe3-qemu) informed comparison research. [Mubai's pinned userptr work](https://github.com/yangyishuo1124/Mubai-s-Hackintosh-Logs/tree/f7164ac366a74dfcc641c2098c9908affd26a462) informed the later dynamic ownership comparison. Apple documents [CAMetalLayer](https://developer.apple.com/documentation/QuartzCore/CAMetalLayer), used for the presentation helper. Their different hardware and deployment results are not transferred to this Framework. See the [full credits](../TECHNICAL-FINDINGS.md#credits-and-references). Third-party licenses remain with their respective projects.
+The local sleepable SRCU compatibility route uses Lilu and DebugEnhancer. The core and diagnostic groundwork belongs to watchthelight, InSnh-Gd, Mubai and upstream contributors. NullMoth provides the shared accelerator foundation, and NVIDIA open-gpu-kernel-modules supplies build headers. [MeowXE3](https://github.com/cuadra8998/MeowXE3) supplied the original 1.0.12 packaged Intel Vulkan ICD and libdrm used unchanged here, with credit to Mesa/ANV, Intel, libdrm and the NullMoth port contributors. Khronos supplies the Vulkan headers, glslang and SPIR-V validation tools used in my helpers. [ericek111's virtualized Xe3 work](https://github.com/ericek111/vibe-nullmoth-xe3-qemu) informed comparison research. [Mubai's pinned userptr work](https://github.com/yangyishuo1124/Mubai-s-Hackintosh-Logs/tree/f7164ac366a74dfcc641c2098c9908affd26a462) informed the later dynamic ownership comparison. Apple documents [CAMetalLayer](https://developer.apple.com/documentation/QuartzCore/CAMetalLayer), used for the presentation helper. Their different hardware and deployment results are not transferred to this Framework. See the [full credits](../TECHNICAL-FINDINGS.md#credits-and-references). The comparative synchronization source is credited to [Mesa contributors](https://chromium.googlesource.com/external/gitlab.freedesktop.org/mesa/mesa/+/5074524788af6f390ce02f0f154f48a64104e70a/src/intel/common/intel_bind_timeline.h). [Mubai's pinned build recipe](https://github.com/yangyishuo1124/Mubai-s-Hackintosh-Logs/blob/180a42fafd1e1b8116bdc1f0312dec54be3812c5/.github/workflows/xe-build.yml) records the WTL fork, Linux and FreeBSD source lineage examined in the retirement audit. Third-party licenses remain with their respective projects.

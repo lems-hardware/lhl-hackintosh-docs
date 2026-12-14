@@ -4,7 +4,7 @@ The current research platform is a **Framework Laptop 13 Pro** featuring Intel's
 
 **Platform:** Framework Laptop 13 Pro, Intel Panther Lake.
 
-**Coverage:** Hardware bring-up and macOS Sequoia experiments through Attempt 266, December 12, 2026.
+**Coverage:** Hardware bring-up and macOS Sequoia experiments through Attempt 271, December 14, 2026.
 
 ## Contents
 
@@ -35,7 +35,7 @@ This hardware is not officially supported by macOS. Significant compatibility wo
 
 ## Current result and limits
 
-**Research status: Experimental. Major WindowServer breakthrough on December 3, 2026 - the compositor now initializes the B390 and survives bounded trials. On December 4, its Metal rendering path was confirmed. On December 12, an isolated actual-runtime trace confirmed failed-bind dependency selection leading to device loss. Visual corruption and device loss still prevent stable accelerated desktop qualification.**
+**Research status: Experimental. Major WindowServer breakthrough on December 3, 2026 - the compositor now initializes the B390 and survives bounded trials. On December 4, its Metal rendering path was confirmed. On December 12, an isolated actual-runtime trace confirmed failed-bind dependency selection leading to device loss. A comparative-source synchronization correction passes isolated host tests, while deployed source correspondence and kernel lifetime guarantees remain unresolved. Visual corruption and device loss still prevent stable accelerated desktop qualification.**
 
 | Component                       | Status                  | Notes                                                                                                                                                                                                                   |
 | --- | --- | --- |
@@ -73,13 +73,13 @@ These statuses may be hardware specific to this configuration or potentially eve
 - **WindowServer breakthrough, December 3, 2026, Attempts 238-252:** Verified panel copying, corrected compositor DRM transport and framebuffer backing, then kept WindowServer running through two 40-second trials. Identified the boot framebuffer's presentment-selection blocker and verified a subclass interface. Desktop acceleration remains unqualified.
 - **Compositor Metal path, December 4, 2026, Attempts 253-261:** Booted a genuine inherited framebuffer, verified its presentation path and captured actual WindowServer Metal rendering with 609 successful display-pipe copies. Traced a later failure to host-import refusals, device loss and downstream encoder recursion. Visual correctness and stability remain unresolved.
 
-- **Bind failure diagnosis, Attempts 262-266:** Identified the compositor's 128 MiB owner-budget refusals, then reproduced actual Mesa selecting an unsubmitted bind point and losing the device on subsequent valid work. The failure mechanism is confirmed in an isolated process. No production correction is qualified.
+- **Bind failure and source correction, Attempts 262-271:** Reproduced actual Mesa selecting an unsubmitted bind point after allocation refusal. A separate comparative-source correction passes 27 modeled cases, including native macOS tests. Kernel retirement and source-lineage audits retain their limits. No corrected production runtime is qualified.
 
 The [attempt log](logs/attempt-log.md) retains every intermediate test and failure. The [graphics evidence](logs/graphics-evidence.md) separates application rendering from display and compositor qualification.
 
 ## Documentation and evidence
 
-- [Attempt log](logs/attempt-log.md) - the complete first-person record through Attempt 266.
+- [Attempt log](logs/attempt-log.md) - the complete first-person record through Attempt 271.
 - [Technical findings](TECHNICAL-FINDINGS.md) - subsystem analysis, configurations and remaining limits.
 - [Graphics evidence](logs/graphics-evidence.md) - rendering, memory, display and WindowServer results, with identities and capture digests.
 - [USB and power evidence](logs/usb-power-evidence.md) - port mapping, reconnect and battery/lid findings.
