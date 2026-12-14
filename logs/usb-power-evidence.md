@@ -14,7 +14,7 @@
 - [Capture checksums](#capture-checksums)
 - [Credits](#credits)
 
-## Current Result and Limits
+## Current result and limits
 
 | Area | Confirmed evidence | Boundary |
 | --- | --- | --- |
@@ -24,11 +24,11 @@
 | Battery | SMCBatteryManager publishes one battery and adapter, with AC/battery/AC transitions. | Cold-boot capture, not restart reliability, capacity calibration or long-run accuracy. |
 | Power management | Battery state changes are visible in the captured phases. | These results do not establish sleep/wake or CPU power efficiency. |
 
-## USB Mapping and Enumeration
+## USB mapping and enumeration
 
 Attempts 104-105 identified missing port creation and added USBToolBox 1.2.0 with an explicit Framework map. All 17 ports published, the Logitech receiver worked, and the webcam and fingerprint device enumerated. Enumeration alone does not qualify webcam video or fingerprint operation. Storage and receiver tests exercised different device classes, so a working flash drive alone had not established HID support.
 
-## Receiver Reconnect Timing
+## Receiver reconnect timing
 
 Time is measured from the driver connection-handler entry to successful HID event-driver startup, not from physical insertion or the first input report.
 
@@ -42,7 +42,7 @@ Attempt 108 human insertion-to-pointer marks ranged from 0.985 to 1.552 s and in
 
 The scoped reset window improved the tested receiver path without establishing a general controller timing policy. Keep driver-relative startup timing separate from the manually observed insertion-to-pointer interval.
 
-## Battery and Charger Reporting
+## Battery and charger reporting
 
 ### Captured AC/battery/AC transitions
 
@@ -56,13 +56,13 @@ SMCBatteryManager 1.3.8 found one battery and one adapter. Full capacity was 451
 
 The percentage changed across the capture rather than remaining fixed. These phase observations establish charger-state publication, not the accuracy of the reported charge or capacity. A battery-service match, a visible UI percentage and completed system sleep are separate qualifications.
 
-## Validation and Evidence Limits
+## Validation and evidence limits
 
 All staged EFIs passed matching OpenCore 1.0.8 validation and file-reference checks. Mounted-file matches were recorded for Attempts 104-105, but were not independently captured for Attempts 106-109. Staging validation is distinct from proof of deployed bytes. Attempts 106-109 include explicit active-mode and successful hook/plugin evidence in the boot captures.
 
 Battery polling intervals are source-defined behavior, while the actual UI response latency was not measured. No persistent power-setting change was requested by the battery collector. Restart behavior, charge-limit and full-charge boundaries, sleep/wake and long-run reporting require separate evidence.
 
-## Capture Checksums
+## Capture checksums
 
 <details>
 <summary>Expand original private capture digests</summary>

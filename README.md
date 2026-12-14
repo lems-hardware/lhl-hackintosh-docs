@@ -1,11 +1,27 @@
-## lhl-hackintosh-docs
+# lhl-hackintosh-docs
 
 The current research platform is a **Framework Laptop 13 Pro** featuring Intel's Panther Lake architecture.
 
-Specs:
+**Platform:** Framework Laptop 13 Pro, Intel Panther Lake.
+
+**Coverage:** Hardware bring-up and macOS Sequoia experiments through Attempt 266, December 12, 2026.
+
+## Contents
+
+- [Platform](#platform)
+- [Current result and limits](#current-result-and-limits)
+- [Research milestones](#research-milestones)
+- [Documentation and evidence](#documentation-and-evidence)
+- [Research priorities](#research-priorities)
+- [Project scope](#project-scope)
+- [License](#license)
+- [Related repositories](#related-repositories)
+- [Credits](#credits)
+
+## Platform
 
 | Component                    | Hardware                        |
-| ---------------------------- | ------------------------------- |
+| --- | --- |
 | Laptop                       | Framework Laptop 13 Pro         |
 | Processor                    | Intel Core Ultra X7 358H        |
 | Integrated graphics          | Intel Arc B390 (Xe3)            |
@@ -17,12 +33,12 @@ Specs:
 
 This hardware is not officially supported by macOS. Significant compatibility work is required to initialize the operating system and its hardware drivers, along with most of my sanity.
 
-## Current Progress
+## Current result and limits
 
 **Research status: Experimental. Major WindowServer breakthrough on December 3, 2026 - the compositor now initializes the B390 and survives bounded trials. On December 4, its Metal rendering path was confirmed. On December 12, an isolated actual-runtime trace confirmed failed-bind dependency selection leading to device loss. Visual corruption and device loss still prevent stable accelerated desktop qualification.**
 
 | Component                       | Status                  | Notes                                                                                                                                                                                                                   |
-| ------------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| --- | --- | --- |
 | OpenCore boot                   | Working                 | Boots Sequoia Recovery and the installed system                                                                                                                                                                         |
 | macOS Recovery | Working | Recovery and Terminal work, including built-in Sequoia 15.8.3 Recovery used for rollback. |
 | macOS installation              | Working                 | Sequoia 15.8.3 installed offline to a dedicated internal APFS partition                                                                                                                                                 |
@@ -45,7 +61,7 @@ This hardware is not officially supported by macOS. Significant compatibility wo
 
 These statuses may be hardware specific to this configuration or potentially even to this laptop only.
 
-## Research Milestones
+## Research milestones
 
 - **Recovery and installation, Attempts 33-49:** Reached graphical Recovery, opened Terminal and installed Sequoia 15.8.3 on a dedicated APFS partition.
 - **Native touchpad, Attempt 59:** Freed I2C5's interrupt from AppleHPET, enabling gestures, scrolling and Trackpad settings.
@@ -61,7 +77,7 @@ These statuses may be hardware specific to this configuration or potentially eve
 
 The [attempt log](logs/attempt-log.md) retains every intermediate test and failure. The [graphics evidence](logs/graphics-evidence.md) separates application rendering from display and compositor qualification.
 
-## Documentation and Evidence
+## Documentation and evidence
 
 - [Attempt log](logs/attempt-log.md) - the complete first-person record through Attempt 266.
 - [Technical findings](TECHNICAL-FINDINGS.md) - subsystem analysis, configurations and remaining limits.
@@ -69,14 +85,14 @@ The [attempt log](logs/attempt-log.md) retains every intermediate test and failu
 - [USB and power evidence](logs/usb-power-evidence.md) - port mapping, reconnect and battery/lid findings.
 - [Boot photographs](logs/boot-photos/) - original screen and hardware observations.
 
-## Research Priorities
+## Research priorities
 
 1. **Graphics:** Investigate synchronization bookkeeping after refused host imports, while separately resolving working-set demand and visual corruption in the actual compositor path. Correct desktop rendering, native scanout and pending-work retirement remain open.
 2. **Power:** Qualify battery reporting across restarts, full sleep/resume and CPU power efficiency.
 3. **USB:** Test other ports, Type-C orientations and sleep/wake, and correct provisional connector metadata.
 4. **Wireless (paused):** Extend BE211 support to secured networks, other bands and more reconnect scenarios.
 
-## Project Scope
+## Project scope
 
 This repository primarily contains research documentation, observations, and visual evidence.
 
@@ -90,7 +106,7 @@ Original documentation and research materials are licensed under the [Creative C
 
 Third-party code, software, and other materials retain their respective licenses.
 
-## Related Repositories
+## Related repositories
 
 - [lhl-be211-wireless](https://github.com/lems-hardware/lhl-be211-wireless) - experimental BE211 wireless driver and developer-preview documentation.
 - [lhl-srcu-patch](https://github.com/lems-hardware/lhl-srcu-patch) - the standalone sleepable SRCU compatibility patch.

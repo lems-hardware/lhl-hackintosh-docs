@@ -50,7 +50,7 @@ Attempts 124-128 then established a 65536-byte WB buffer CPU roundtrip, VM/synco
 
 Attempt 129's source-built accelerator has SHA-256 445ac1eab9f471bb74c062b1411e83cd049a5f4e7b01894653cfdeae4d34ca6d and UUID D63BCE8E-236F-3178-BB25-D30D3502B8A1. It was built for a macOS 15.0 compile target without NM_TAHOE, with corrected named enums and no scheduled NVIDIA temperature reader on Intel. It was not loaded. OpenCore could not access the real graphics-family superclasses during early prelinking and rejected accelerator vtable patching with Invalid Parameter. The exact failed vtable is not identified. The core and SRCU route loaded, but the collector stopped at stage 0 with all results zero. Empty accelerator registry captures and the saved loaded-driver inventory corroborate the refusal. I reported all working.
 
-At Attempt 129, Stage 7 remained untested because injection failed before initialization or claim. Its claim property alone is not an acceleration test. Later startup, attachment and Vulkan results are recorded below. The [technical findings](../TECHNICAL-FINDINGS.md#8-display-power-and-xe3-core-bring-up) explain the progression, and the [attempt journal](attempt-log.md) retains my observations and the initial missing-helper refusal.
+At Attempt 129, Stage 7 remained untested because injection failed before initialization or claim. Its claim property alone is not an acceleration test. Later startup, attachment and Vulkan results are recorded below. The [technical findings](../TECHNICAL-FINDINGS.md#display-power-and-xe3-core-bring-up) explain the progression, and the [attempt journal](attempt-log.md) retains my observations and the initial missing-helper refusal.
 
 I reported everything working after Attempt 117 and everything operational after Attempt 118. Both finished with running 0 and an empty environment. These are individual captured runs, not extended stability qualification. No installed graphics driver, kernel cache or internal boot configuration was modified by these EFI experiments. The older installed WTL 0.0.48 copy was not removed. Attempts 117-118 show it refused because the selected 0.0.47 build was already loaded.
 
@@ -145,7 +145,7 @@ I qualified shared IOSurface IPC and broker retirement, per-owner and global byt
 
 Attempt 198 terminated a process with GPU work pending. Accounting and a later GPU store recovered, but the kernel reported an engine reset and timeout diagnostics. That result does not qualify clean pending-work retirement. Completed-work process exit, allocation failure and pending-work cancellation are separate lifetime cases.
 
-See the [detailed attempt index](#detailed-attempt-index) for the individual failures and bounds, and [technical findings](../TECHNICAL-FINDINGS.md#9-shared-memory-qualification-and-native-metal-integration) for the ownership analysis.
+See the [detailed attempt index](#detailed-attempt-index) for the individual failures and bounds, and [technical findings](../TECHNICAL-FINDINGS.md#shared-memory-qualification-and-native-metal-integration) for the ownership analysis.
 
 ## Strict-host loading and public Metal
 

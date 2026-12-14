@@ -1,10 +1,32 @@
-# Framework Laptop 13 Pro macOS Sequoia technical findings
+# Technical findings
 
-**Coverage:** Boot attempts 1-266, through December 12, 2026\
-**Platform:** Framework Laptop 13 Pro, Intel Panther Lake  
+**Platform:** Framework Laptop 13 Pro, Intel Panther Lake.
+
+**Coverage:** Boot attempts 1-266, through December 12, 2026.
+
 **Evidence:** [Boot attempt journal](logs/attempt-log.md) and [visual archive](logs/boot-photos/)
 
-## Summary
+## Contents
+
+- [Current result and limits](#current-result-and-limits)
+- [Test platform and baselines](#test-platform-and-baselines)
+- [UEFI-to-kernel transition and CPU compatibility](#uefi-to-kernel-transition-and-cpu-compatibility)
+- [xHCI startup dependency and Recovery boot](#xhci-startup-dependency-and-recovery-boot)
+- [Input, offline installation, and I²C interrupt routing](#input-offline-installation-and-i²c-interrupt-routing)
+- [Intel BE211 Wi-Fi bring-up](#intel-be211-wi-fi-bring-up)
+- [Onboard audio - Attempts 102-103](#onboard-audio---attempts-102-103)
+- [Installed-system USB ports and reconnect timing](#installed-system-usb-ports-and-reconnect-timing)
+- [Battery reporting and charger detection](#battery-reporting-and-charger-detection)
+- [Display power and Xe3 core bring-up](#display-power-and-xe3-core-bring-up)
+- [Shared-memory qualification and native Metal integration](#shared-memory-qualification-and-native-metal-integration)
+- [Platform-process image admission and strict-host Vulkan](#platform-process-image-admission-and-strict-host-vulkan)
+- [Public Metal and protected display integration through Attempt 266](#public-metal-and-protected-display-integration-through-attempt-266)
+- [Current status and evidence limits](#current-status-and-evidence-limits)
+- [Credits and references](#credits-and-references)
+
+<a id="summary"></a>
+
+## Current result and limits
 
 I went from a boot with no visible kernel output to graphical Sequoia Recovery, then opened Terminal and installed macOS Sequoia 15.8.3 offline. The installed desktop runs with basic display output, a built-in PS/2 keyboard, and a native I²C touchpad with gestures and configurable settings. Native touchpad stability has limited repeat testing.
 
@@ -36,7 +58,9 @@ I started with removable EFI changes, firmware settings, and read-only diagnosti
 
 The [attempt journal](logs/attempt-log.md) provides the chronological account. Some early EFI folders originally had separate Test numbers. In particular, the shared xHCI start trace called Test 17 in early notes corresponds to journal Attempt 25. I recorded reaching Terminal in the journal under Attempt 40. I later confirmed that I had booted the Attempt 37 EFI.
 
-## 1. UEFI-to-kernel transition and CPU compatibility
+<a id="1-uefi-to-kernel-transition-and-cpu-compatibility"></a>
+
+## UEFI-to-kernel transition and CPU compatibility
 
 ### Attempts 1-12 - The last OpenCore line was ambiguous
 
@@ -52,7 +76,9 @@ The Panther Lake DSDT described CPU devices as `ACPI0007` objects. In Attempt 13
 
 The internal NVMe driver logged assertions and subsequently reported successful initialization. Its media proceeded to partition probing. I temporarily masked the NVMe match in Attempt 15 and saw no significant boot progress. Attempts 16-20 tested USB ownership, increased IOKit logging, and adapted DebugEnhancer to keep useful startup messages visible. The recurring late NVMe and power-management lines provided evidence that other kernel work continued while USB startup was still pending.
 
-## 2. xHCI startup dependency and Recovery boot
+<a id="2-xhci-startup-dependency-and-recovery-boot"></a>
+
+## xHCI startup dependency and Recovery boot
 
 ### Attempts 21-33 - An indefinite resource wait
 
@@ -84,7 +110,9 @@ Both controllers logged `AppleUSBXHCI::createPorts: speed index 4 has inconsiste
 
 Under Linux, I traced the boot stick to TXHC bus 2, hub port 2, which maps to hardware port 3 (`SS02`), with a negotiated rate of 5000 Mb/s. A read-only PORTSC snapshot showed that port connected, powered and enabled in U0 at speed ID 4. The macOS port status and event delivery path remain unverified. The internal NVMe model in the kernel output is distinct from this USB stick.
 
-## 3. Input, offline installation, and I²C interrupt routing
+<a id="3-input-offline-installation-and-i²c-interrupt-routing"></a>
+
+## Input, offline installation, and I²C interrupt routing
 
 ### Attempts 42-54 - Separate input paths and a usable desktop
 
@@ -111,7 +139,9 @@ The HPET patch targets `configureTimer` in the installed `24H241` AppleHPET bina
 
 The removable OPENCORE volume also remounted read-only during several early and I²C tests. Linux reported FAT directory corruption while the block device reported write protection off. The read-only check showed damaged Spotlight and Trash entries, shared clusters and a dirty bit. The active EFI still matched the staged manifest in several affected runs. I backed up and repaired the FAT volume. The evidence establishes a filesystem failure alongside the boot investigation. Its timing and relation to individual tests remain undetermined.
 
-## 4. Intel BE211 Wi-Fi bring-up
+<a id="4-intel-be211-wi-fi-bring-up"></a>
+
+## Intel BE211 Wi-Fi bring-up
 
 ### Attempts 60-72 - Firmware startup, scanning, and the native interface
 
@@ -154,7 +184,9 @@ Scheduled teardown removed the address. A native leave during cleanup coincided 
 
 **101.** I removed the scheduled disconnect and took the SSID from the macOS join request. The driver still checks for an eligible open 2.4 GHz network and honors a valid requested BSSID. I used Wi-Fi for 3–4 hours without an unexpected disconnect. Wi-Fi reconnected automatically after I reopened the lid the next morning. I did not record the network name, the exact sleep state or the reconnect latency.
 
-## 5. Onboard audio - Attempts 102-103
+<a id="5-onboard-audio---attempts-102-103"></a>
+
+## Onboard audio - Attempts 102-103
 
 Linux identified a Realtek ALC285 codec (`10ec:0285`, subsystem `f111:000f`) behind the Panther Lake audio controller `8086:e428` at `00:1f.3`, ACPI `\_SB.PC00.HDAS`. Speakers use codec pin `0x17` with DAC `0x03`, headphones use `0x21` with DAC `0x02`, and the internal microphone uses pin `0x12`. I selected AppleALC layout 66 because its output routes match this wiring.
 
@@ -166,7 +198,9 @@ The cold-boot inventory listed Built-in Microphone, Built-in Line Input and Buil
 
 The initial Attempt 102 driver copy reported filesystem metadata errors. Attempt 103 archived the installed files and kernel collection directly, with an empty archive error log. The saved Attempt 103 evidence was a partial collector folder without its completion marker or final outer archive. Restart and functional follow-ups were reported separately, without additional captures. SimpleHDA was not used on this Sequoia system. No new manual AppleHDA binary patch was added.
 
-## 6. Installed-system USB ports and reconnect timing
+<a id="6-installed-system-usb-ports-and-reconnect-timing"></a>
+
+## Installed-system USB ports and reconnect timing
 
 ### Attempts 104-105 - Port descriptions blocked USB 2 publication
 
@@ -184,7 +218,9 @@ The exact installed binary converts the unsigned argument to a millisecond-scale
 
 Attempt 108 retained the policy and observed existing host createDevice/getPortStatus calls without adding status queries. All six prompted reconnects succeeded on the first reset call and reached HID startup in 0.52-0.54 seconds. Human insertion-to-pointer intervals were 0.99-1.55 seconds, including reaction time. Captured successful creation used status 0x1102. Disconnected queries returned 0x2. The host trace reached its 128-call limit before the sixth insertion, while the separate reset/enumeration trace continued and confirmed success. The intermittent failure did not recur, so its exact cause remains unresolved. No broader stability or universal timing guarantee follows from this run.
 
-## 7. Battery reporting and charger detection
+<a id="7-battery-reporting-and-charger-detection"></a>
+
+## Battery reporting and charger detection
 
 ### Attempt 109 - Matching SMCBatteryManager published the battery
 
@@ -196,7 +232,9 @@ I withdrew my initial report of frozen status after allowing for periodic update
 
 See the [measurement and evidence summary](logs/usb-power-evidence.md) for capture digests, trial timings and scope limits.
 
-## 8. Display power and Xe3 core bring-up
+<a id="8-display-power-and-xe3-core-bring-up"></a>
+
+## Display power and Xe3 core bring-up
 
 ### Attempts 110-111 - Lid notifications and the boot framebuffer
 
@@ -386,7 +424,9 @@ The [lhl-userptr-patch](https://github.com/lems-hardware/lhl-userptr-patch) repo
 
 The configured limits introduced at that point were 64 MiB per import, 128 MiB per owner and 256 MiB globally, with 64 records per owner and 256 globally. Later bounded tests qualified shared-surface IPC, byte/record admission boundaries and allocation-failure recovery. Attempt 198 still required an engine reset during pending-work termination, so clean teardown remains unresolved. General HMM invalidation, address replacement and global-lock contention measurements also remain open.
 
-## 9. Shared-memory qualification and native Metal integration
+<a id="9-shared-memory-qualification-and-native-metal-integration"></a>
+
+## Shared-memory qualification and native Metal integration
 
 ### Attempts 186-189 - Shared IOSurface ownership
 
@@ -408,7 +448,9 @@ A default-off registration bridge allowed named ordinary processes to obtain the
 
 Attempt 200 started AGDC and registered the 2880x1920 boot framebuffer as a real head 4 display pipe. Public Metal fill/copy still passed, but restarting WindowServer led to repeated failures and a 120-second userspace watchdog panic. No display-pipe transactions or frame copies were confirmed. The final collection was from a later boot and cannot qualify the failed boot as reset-free. Attempt 201 subsequently identified the immediate loading blocker, as described below.
 
-## 10. Platform-process image admission and strict-host Vulkan
+<a id="10-platform-process-image-admission-and-strict-host-vulkan"></a>
+
+## Platform-process image admission and strict-host Vulkan
 
 ### Attempts 201-205 - WindowServer failure and diagnostic isolation
 
@@ -436,7 +478,9 @@ Attempt 218 submitted one command buffer with a central buffer fill and transfer
 
 Both negative controls remained rejected. Positive hosts retained required-LV/platform flags and mapped the exact copied Mesa/libdrm pair. WindowServer retained its PID. The sixteen installed runtime assets, payload and three kernel collections were unchanged, with Metal publication and AGDC off. At this milestone the route qualified one strict-host Vulkan transfer/readback. Later shader and public Metal results are recorded below, while accelerated WindowServer remains unqualified. Earlier private compute, graphics and Metal results remain separate evidence. Full API coverage, pending-work teardown without reset and extended stability remain open.
 
-## 11. Public Metal and protected display integration through Attempt 266
+<a id="11-public-metal-and-protected-display-integration-through-attempt-266"></a>
+
+## Public Metal and protected display integration through Attempt 266
 
 ### Attempts 219-233 - Strict-host workloads and public discovery
 
@@ -510,10 +554,12 @@ Attempt 266 then observed the actual Mesa image complete A at point 12, refuse B
 
 This confirms the actual-runtime failure sequence in the controlled direct-ioctl process. It does not recover the original compositor descriptors, which used XGDR and an owner-byte refusal. No production correction is qualified. Pending-work retirement, working-set demand, login corruption and native scanout remain unresolved. The [graphics evidence](logs/graphics-evidence.md#refused-imports-and-missing-bind-dependencies-attempts-262-266) retains the comparisons and artifact identities.
 
-## 12. Current status and evidence limits
+<a id="12-current-status-and-evidence-limits"></a>
+
+## Current status and evidence limits
 
 | Area                     | Verified outcome                                                                                                                                                                  | Open question                                                                                                                                                                                                      |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| --- | --- | --- |
 | Boot and CPU             | Recovery, Terminal and the installed desktop boot via OpenCore with CPUID emulation, classic firmware LAPIC entries and the Darwin CPU SSDT.                                      | Long-run stability and native CPU power management.                                                                                                                                                                |
 | Storage and installation | Internal NVMe initialization, an offline APFS installation and a bootable installed desktop.                                                                                      | Broader external device support and installation reproducibility across configurations.                                                                                                                            |
 | Display and GPU | Firmware desktop retained, both GTs initialized, accelerator startup and stage-7 attachment confirmed. Private Vulkan and Metal transfer, compute and offscreen graphics pass exact readback. Host import, a desktop-sized buffer, 32 mappings across independent clients, completed-work process-exit cleanup, a 2 GiB cumulative async workload and twelve visible private-device CAMetalLayer frames pass. Strict-host public Metal compute, rendering and presentation also pass, along with one independently captured CPU framebuffer copy. | Actual WindowServer executes Metal rendering through the inherited framebuffer. Owner-budget refusals are identified and actual Mesa failed-point selection is reproduced separately, but visual corruption, queue device loss and downstream encoder recursion remain. Correct stable desktop output, native scanout, pending-work retirement and general invalidation remain unresolved. |
